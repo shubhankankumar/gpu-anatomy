@@ -1,0 +1,58 @@
+// Older and smaller products: [name, year, chip, transistors, memory, power, one line]. Figures from the Wikipedia tables.
+export const legacy = [
+  ['The first GPUs, 1999 to 2002', 'Fixed circuits that moved geometry and lighting off the CPU, then the first programmable shaders.', [
+    ['GeForce 256 DDR', 1999, 'NV10', '17 million', '32 or 64 MB DDR', null, 'NVIDIA marketed it as the first GPU, because it did geometry and lighting in hardware.'],
+    ['GeForce2 Ultra', 2000, 'NV15', '25 million', '64 MB DDR', null, 'The same idea with twice the texture units and a much faster clock.'],
+    ['GeForce3', 2001, 'NV20', '57 million', '64 MB DDR', null, 'Brought small programs, called shaders, to PC graphics.'],
+  ]],
+  ['The shader years, 2003 to 2005', 'Separate units for vertices and pixels, each growing more flexible.', [
+    ['GeForce FX 5800 Ultra', 2003, 'NV30', '125 million', '128 MB GDDR2', '66 W', 'Remembered for a loud cooler and a memory bus that was too narrow.'],
+    ['GeForce 6800 Ultra', 2004, 'NV40', '222 million', '256 MB GDDR3', null, 'Sixteen pixel pipelines, and the return of linking two cards.'],
+    ['GeForce 7800 GTX', 2005, 'G70', '302 million', '256 MB GDDR3', '86 W', 'The high point of designs with separate vertex and pixel hardware.'],
+  ]],
+  ['CUDA arrives, 2006 to 2010', 'One kind of core for everything, which also opened the GPU to general computing.', [
+    ['GeForce 8800 GTX', 2006, 'G80', '681 million', '768 MB GDDR3', '155 W', 'Replaced separate shader units with 128 identical cores. Every later NVIDIA GPU follows from it.'],
+    ['GeForce 9800 GTX', 2008, 'G92', '754 million', '512 MB GDDR3', '140 W', 'The same design on a smaller process.'],
+    ['GeForce GTX 280', 2008, 'GT200', '1.4 billion', '1 GB GDDR3', '236 W', 'A 576 mm² chip with a 512-bit bus, a width GeForce did not use again until the RTX 5090.'],
+    ['GeForce GTX 480', 2010, 'GF100', '3.1 billion', '1.5 GB GDDR5', '250 W', 'Fermi: real caches and better double precision. Known for running hot.'],
+    ['GeForce GTX 580', 2010, 'GF110', '3.0 billion', '1.5 GB GDDR5', '244 W', 'Fermi corrected, with all 512 cores enabled.'],
+  ]],
+  ['Efficiency first, 2012 to 2016', 'Kepler, Maxwell and Pascal did more work for each watt every time.', [
+    ['GeForce GTX 680', 2012, 'GK104', '3.5 billion', '2 GB GDDR5', '195 W', 'Kepler moved scheduling work into software to save power.'],
+    ['GeForce GTX TITAN', 2013, 'GK110', '7.1 billion', '6 GB GDDR5', '250 W', 'A supercomputer chip sold to enthusiasts.'],
+    ['GeForce GTX 780 Ti', 2013, 'GK110', '7.1 billion', '3 GB GDDR5', '250 W', 'The complete Kepler gaming chip.'],
+    ['GeForce GTX 970', 2014, 'GM204', '5.2 billion', '4 GB GDDR5', '148 W', 'Very popular, and disputed because its last 512 MB of memory was slower.'],
+    ['GeForce GTX 980 Ti', 2015, 'GM200', '8 billion', '6 GB GDDR5', '250 W', 'Maxwell at full size.'],
+    ['GeForce GTX 1060 6 GB', 2016, 'GP106', '4.4 billion', '6 GB GDDR5', '120 W', 'For years one of the most common graphics cards among PC gamers.'],
+    ['GeForce GTX 1080', 2016, 'GP104', '7.2 billion', '8 GB GDDR5X', '180 W', 'The jump from 28 nm to 16 nm brought much higher clocks.'],
+    ['GeForce GTX 1080 Ti', 2017, 'GP102', '11.8 billion', '11 GB GDDR5X', '250 W', 'A long-lived favourite.'],
+  ]],
+  ['First ray tracing, 2018 to 2022', 'Turing added RT and tensor cores. Ampere made them fast enough to use widely.', [
+    ['GeForce GTX 1650', 2019, 'TU117', '4.7 billion', '4 GB GDDR5', '75 W', 'Turing without ray tracing cores, for low prices.'],
+    ['GeForce GTX 1660 Ti', 2019, 'TU116', '6.6 billion', '6 GB GDDR6', '120 W', 'The top of the GTX 16 range, the last GTX cards.'],
+    ['GeForce RTX 2060', 2019, 'TU106', '10.8 billion', '6 GB GDDR6', '160 W', 'The lowest entry to ray tracing at the time.'],
+    ['GeForce RTX 2080 Ti', 2018, 'TU102', '18.6 billion', '11 GB GDDR6', '250 W', 'The first flagship with ray tracing hardware, on a 754 mm² die.'],
+    ['GeForce RTX 3050', 2022, 'GA106', '12 billion', '8 GB GDDR6', '130 W', 'The bottom of the desktop RTX 30 range.'],
+    ['GeForce RTX 3060 12 GB', 2021, 'GA106', '12 billion', '12 GB GDDR6', '170 W', 'An unusually large memory for its class.'],
+    ['GeForce RTX 3080', 2020, 'GA102', '28.3 billion', '10 GB GDDR6X', '320 W', 'Among the first cards with four-level memory signals.'],
+    ['GeForce RTX 3090', 2020, 'GA102', '28.3 billion', '24 GB GDDR6X', '350 W', 'Its 24 memory chips sat on both sides of the board.'],
+    ['GeForce RTX 3090 Ti', 2022, 'GA102', '28.3 billion', '24 GB GDDR6X', '450 W', 'The complete GA102, and the start of the 450 W card.'],
+  ]],
+  ['Older data center GPUs', 'The line that led to the H100.', [
+    ['Tesla C870', 2007, 'G80', '681 million', '1.5 GB GDDR3', '171 W', 'The 8800 GTX chip on a card with no display output.'],
+    ['Tesla K80', 2014, '2 × GK210', null, '2 × 12 GB GDDR5', '300 W', 'Two chips on one card. Long offered by cloud services.'],
+    ['Tesla P100', 2016, 'GP100', null, '16 GB HBM2', '300 W', 'NVIDIA’s first use of HBM and of NVLink.'],
+    ['Tesla V100', 2017, 'GV100', null, '16 or 32 GB HBM2', '300 W', 'The first tensor cores.'],
+    ['T4', 2018, 'TU104', '13.6 billion', '16 GB GDDR6', '70 W', 'A small, efficient card for running models. The L4 is its successor.'],
+    ['A10', 2021, 'GA102', '28.3 billion', '24 GB GDDR6', '150 W', 'The RTX 3090 chip in a one-slot server card.'],
+    ['A40', 2020, 'GA102', '28.3 billion', '48 GB GDDR6', '300 W', 'Rendering and virtual desktops.'],
+    ['A100', 2020, 'GA100', null, '40 or 80 GB HBM2', '250 W for the PCIe card', 'The first GPU that could be split into seven.'],
+  ]],
+  ['Small or special products', 'Sold in low numbers, or made for one purpose.', [
+    ['TITAN Z', 2014, '2 × GK110', '2 × 7.1 billion', '2 × 6 GB GDDR5', '375 W', 'Two full chips on one very expensive card.'],
+    ['TITAN V', 2017, 'GV100', null, '12 GB HBM2', '250 W', 'A data center chip in a desktop card.'],
+    ['GeForce RTX 4090 D', 2023, 'AD102', '76.3 billion', '24 GB GDDR6X', '425 W', 'A slightly smaller 4090 for the Chinese market.'],
+    ['GeForce RTX 5090 D', 2025, 'GB202', '92.2 billion', '32 GB GDDR7', '575 W', 'For the Chinese market, with lower AI throughput.'],
+    ['L40', 2022, 'AD102', '76.3 billion', '48 GB GDDR6', '300 W', 'The L40S with a lower power limit.'],
+  ]],
+];
