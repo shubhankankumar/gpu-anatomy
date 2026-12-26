@@ -13,10 +13,14 @@ a:hover { text-decoration-color: transparent; }
 .skip:focus-visible { top: var(--space-md); }
 
 .top { border-bottom: 1px solid var(--color-rule-2); }
-.top .container { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.top .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-lg); min-height: 64px; }
 .top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 .mark { font: 600 var(--text-lg)/1 var(--font-display); }
+
+.crumbs { padding-top: var(--space-md); font-size: var(--text-sm); }
+.crumbs ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--color-muted); }
+.crumbs li + li::before { content: "/"; margin-inline: var(--space-xs); }
 
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-rule); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out); }
 .btn:hover { background: var(--color-paper-3); }

@@ -1,7 +1,19 @@
 ---
 import { Font } from 'astro:assets';
 import '../styles/main.css';
-const { title, description } = Astro.props;
+import { SITE, NAME, REPO, abs } from '../data/site.js';
+// image: a 1200 x 630 JPEG in public/og. crumbs: [name, path] pairs from the home page down, without the home page. jsonLd: extra schema.org nodes.
+const { title, description, image = '/og/home.jpg', imageAlt = title, type = 'website', crumbs = [], jsonLd = [], noindex = false } = Astro.props;
+const canonical = abs(Astro.url.pathname);
+const trail = [['Home', '/'], ...crumbs];
+const graph = [
+  { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: abs('/icon-512.png'), sameAs: [REPO] },
+  { '@type': 'WebSite', '@id': `${SITE}/#site`, name: NAME, url: `${SITE}/`, inLanguage: 'en', publisher: { '@id': `${SITE}/#org` } },
+  ...(crumbs.length ? [{ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) }] : []),
+  ...jsonLd,
+];
+// "<" is escaped so that no text in the data can close the script element.
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -10,8 +22,25 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      <meta name="robots" content="max-image-preview:large, max-snippet:-1" />
+      <meta property="og:url" content={canonical} />
+      <script is:inline type="application/ld+json" set:html={ld} />
+    </>}
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="referrer" content="no-referrer" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#0d386e" />
     {/* Not preloaded: Chrome would hold back the first paint until the fonts arrive. */}
     <Font cssVariable="--font-display" />
@@ -20,7 +49,8 @@ const { title, description } = Astro.props;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top"><div class="container"><a class="mark" href="/">GPU Anatomy</a><nav aria-label="Main"><a href="/#catalog">Current GPUs</a><a href="/legacy/">Older GPUs</a></nav></div></header>
+    <header class="top"><div class="container"><a class="mark" href="/">GPU Anatomy</a><nav aria-label="Main"><a href="/#catalog">Current GPUs</a><a href="/compare/">Compare</a><a href="/specs/">All specs</a><a href="/guides/">Guides</a><a href="/legacy/">Older GPUs</a></nav></div></header>
+    {crumbs.length > 0 && <nav class="crumbs container" aria-label="Breadcrumb"><ol>{trail.map(([name, path], i) => <li>{i < trail.length - 1 ? <a href={path}>{name}</a> : <span aria-current="page">{name}</span>}</li>)}</ol></nav>}
     <main id="main"><slot /></main>
     <footer class="foot"><div class="container">
       <p class="foot-line">Built from public documents and photographs.</p>
