@@ -11,7 +11,7 @@ transistor. An independent educational project, not affiliated with NVIDIA.
 | Page | What it is |
 |---|---|
 | [`/gpu/<slug>/`](https://gpuanatomy.pages.dev/gpu/rtx-5090/) | One product: summary, 3D model, specifications, teardown, common questions |
-| [`/compare/`](https://gpuanatomy.pages.dev/compare/) | 35 chosen pairs, with what actually differs |
+| [`/compare/`](https://gpuanatomy.pages.dev/compare/) | 39 chosen pairs, with what actually differs |
 | [`/guides/`](https://gpuanatomy.pages.dev/guides/) | How GPUs work, with tables calculated from the data |
 | [`/specs/`](https://gpuanatomy.pages.dev/specs/) | Everything in one table |
 | [`/legacy/`](https://gpuanatomy.pages.dev/legacy/) | Older and niche GPUs, key facts only |
@@ -24,7 +24,7 @@ product, under CC BY-SA 4.0 because some figures come from Wikipedia tables. Any
 
 ## Run it
 
-    npm install
+    npm ci
     npm run dev      # http://localhost:4321
     npm run build    # writes dist/
     npm test         # build first: seo.test.js checks the pages in dist/
@@ -47,7 +47,7 @@ to pairs people ask about, with something to say about each: bulk pages count as
 ## Publish
 
     npm run build && npm test
-    npx wrangler pages deploy dist --project-name gpuanatomy --branch main
+    npx wrangler@4.176.0 pages deploy dist --project-name gpuanatomy --branch main
     npm run indexnow   # tells Bing, Yandex and others which pages to read again
 
 The sitemap finds new pages by itself. Google does not use IndexNow: it reads the sitemap named in `robots.txt`.
