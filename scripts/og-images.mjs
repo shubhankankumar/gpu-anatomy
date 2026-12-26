@@ -1,4 +1,4 @@
-// Draws the social pictures (public/og) and the icons. Run by hand with `npm run og` after a product, its figures or its model picture change, then commit the result. Needs the network for the fonts.
+// Draws the social pictures (public/og) and the icons. Run by hand with `npm run og` (all) or `npm run og -- rtx-3090 legacy` (only these files) after a product, its figures or its model picture change, then commit the result. Needs the network for the fonts.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,31 +77,37 @@ const list = async (rows) => (await Promise.all(rows.map(async ([a, b], i) => {
 const full = { x: LEFT + 20, y: 35, w: W - LEFT - 40, h: H - 70 };
 
 await mkdir('public/og', { recursive: true });
-for (const g of gpus) {
+const only = process.argv.slice(2), jobs = [];
+const job = (file, run) => { if (!only.length || only.includes(file)) jobs.push(run); };
+for (const g of gpus) job(g.slug, async () => {
   const right = [await model(g.slug, full)];
   if (g.slug === 'rtx-4090') { // its board is adapted from a CC BY photo
     const p = photos['4090-board'], t = await text(`Board image adapted from a photo by ${p.author}, ${p.license}`, { font: BODY, size: 16, color: STAGE_INK, width: 660 });
     right.push(at(t, W - 20 - t.w, H - 16 - t.h));
   }
   await draw(g.slug, g.name, figures(g), right);
-}
+});
 const old = legacy.flatMap(([, , rows]) => rows).sort((a, b) => a[1] - b[1]);
 const site = ['Website', new URL(SITE).host];
-await draw('home', 'NVIDIA GPUs, taken apart', [['3D teardowns', `${gpus.length} products`], ['Down to', 'One transistor'], site], [await model('rtx-5090', full)]);
-await draw('compare', 'Compare NVIDIA GPUs', [['Side by side', 'Full specifications'], site], [
-  await model('rtx-5090', { ...full, h: 275 }), await model('rtx-5080', { ...full, y: 320, h: 275 })]);
+job('home', async () => draw('home', 'NVIDIA GPUs, taken apart', [['3D teardowns', `${gpus.length} products`], ['Down to', 'One transistor'], site], [await model('rtx-5090', full)]));
+job('compare', async () => draw('compare', 'Compare NVIDIA GPUs', [['Side by side', 'Full specifications'], site], [
+  await model('rtx-5090', { ...full, h: 275 }), await model('rtx-5080', { ...full, y: 320, h: 275 })]));
 // The RTX 4090 board is adapted from a CC BY photo, so every picture that shows it needs the credit.
 const credit = async (slugs) => {
   if (!slugs.includes('rtx-4090')) return [];
   const p = photos['4090-board'], t = await text(`Board image adapted from a photo by ${p.author}, ${p.license}`, { font: BODY, size: 16, color: STAGE_INK, width: 660 });
   return [at(t, W - 20 - t.w, H - 16 - t.h)];
 };
-for (const c of comparisons) await draw(`compare-${c.slug}`, c.name, [[`${c.a.name} memory`, c.a.mem], [`${c.b.name} memory`, c.b.mem], site], [
-  await model(c.a.slug, { ...full, h: 275 }), await model(c.b.slug, { ...full, y: 320, h: 275 }), ...await credit([c.a.slug, c.b.slug])]);
-for (const g of guides) await draw(`guide-${g.slug}`, g.h1, [site], [await model(g.gpus[0], full), ...await credit([g.gpus[0]])]);
-await draw('specs', 'NVIDIA GPU specifications', [['In one table', `${gpus.length} products`], site], await list(['rtx-5090', 'rtx-5070-ti', 'rtx-pro-6000-blackwell', 'b300', 'jetson-thor'].map((s) => [bySlug(s).name, bySlug(s).cardLine])));
-await draw('guides', 'NVIDIA GPU guides', [['Explained from', 'First principles'], site], [await model('h100', full)]);
-await draw('legacy', 'Older NVIDIA GPUs', [['Key facts', `${old.length} products`], ['Years', `${old[0][1]} to ${old.at(-1)[1]}`], site], await list([0, 1, 2, 3, 4].map((i) => old[Math.round(i * (old.length - 1) / 4)]).map(([name, year, , transistors, memory]) => [name, [year, transistors && `${transistors} transistors`, memory].filter(Boolean).join(', ')])));
+for (const c of comparisons) job(`compare-${c.slug}`, async () => draw(`compare-${c.slug}`, c.name, [[`${c.a.name} memory`, c.a.mem], [`${c.b.name} memory`, c.b.mem], site], [
+  await model(c.a.slug, { ...full, h: 275 }), await model(c.b.slug, { ...full, y: 320, h: 275 }), ...await credit([c.a.slug, c.b.slug])]));
+for (const g of guides) job(`guide-${g.slug}`, async () => draw(`guide-${g.slug}`, g.h1, [site], [await model(g.gpus[0], full), ...await credit([g.gpus[0]])]));
+job('specs', async () => draw('specs', 'NVIDIA GPU specifications', [['In one table', `${gpus.length} products`], site], await list(['rtx-5090', 'rtx-5070-ti', 'rtx-pro-6000-blackwell', 'b300', 'jetson-thor'].map((s) => [bySlug(s).name, bySlug(s).cardLine]))));
+job('guides', async () => draw('guides', 'NVIDIA GPU guides', [['Explained from', 'First principles'], site], [await model('h100', full)]));
+job('legacy', async () => draw('legacy', 'Older NVIDIA GPUs', [['Key facts', `${old.length} products`], ['Years', `${old[0][1]} to ${old.at(-1)[1]}`], site], await list([0, 1, 2, 3, 4].map((i) => old[Math.round(i * (old.length - 1) / 4)]).map(([name, year, , transistors, memory]) => [name, [year, transistors && `${transistors} transistors`, memory].filter(Boolean).join(', ')]))));
 
-for (const [name, size] of [['icon-512', 512], ['icon-192', 192], ['apple-touch-icon', 180]]) await sharp('public/favicon.svg', { density: 72 * size / 32 }).resize(size).png({ palette: true }).toFile(`public/${name}.png`);
+const missing = only.length - jobs.length;
+if (missing > 0) throw new Error(`${missing} of these names have no picture: ${only.join(', ')}`);
+await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()(); }));
+
+if (!only.length) for (const [name, size] of [['icon-512', 512], ['icon-192', 192], ['apple-touch-icon', 180]]) await sharp('public/favicon.svg', { density: 72 * size / 32 }).resize(size).png({ palette: true }).toFile(`public/${name}.png`);
 await rm(dir, { recursive: true });

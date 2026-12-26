@@ -25,4 +25,8 @@ export const galleries = {
   'rtx-4070-ti': { note: partner, modelCover: true, photos: [['4070ti-pair', 'Partner card', 'The ASUS ROG Strix RTX 4070 Ti is on the left. The RTX 4070 Ti SUPER version beside it uses the same cooler.'], ['4070-chips', 'Chip', 'The RTX 4070 Ti chip is on the right, beside two other versions of AD104.']] },
   'rtx-4060-ti': { note: typical, photos: [['4060ti-trio', 'Founders Edition', 'Three Founders Edition cards, with the RTX 4060 Ti on the left.']] },
   'rtx-4060': { note: partner, photos: [['4060-front', 'Front', 'An ASUS Dual RTX 4060.'], ['4060-angle', 'Bracket end', 'Three DisplayPort sockets and one HDMI.'], ['4060-back', 'Back', 'The opening on the right lets air through where the board has already ended.'], ['4060-board', 'Board', 'The bare board, with the GPU to the right of centre.'], ['4060-chip', 'Chip', 'The AD107 chip. Metal brackets support the corners of the package.']] },
+  'rtx-3090': { note: typical, photos: [
+    ['3090-front', 'Front', 'The RTX 3090 Founders Edition. One fan is on this side and the other is on the reverse.'], ['3090-side', 'Three slots', 'Standing on its end. The card is three slots thick, and most of that is heatsink.'],
+    ['3090-chip', 'Chip', 'The GA102 chip, marked GA102-300-A1, with memory chips around it.'], ['3090-size', 'Beside a 4090', 'A Gigabyte RTX 3090 above an ASUS RTX 4090. Both are partner designs.'] ] },
+  'rtx-3070': { note: 'The photo shows an MSI card, a larger design than NVIDIA’s own. The 3D model is a typical layout, not this exact card.', photos: [['3070-msi', 'Partner card', 'An MSI RTX 3070 Ventus 3X with three fans.']] },
 };

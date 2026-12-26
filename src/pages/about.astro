@@ -1,0 +1,43 @@
+---
+import '../styles/guides.css';
+import Base from '../layouts/Base.astro';
+import Checked from '../components/Checked.astro';
+import { gpus } from '../data/gpus.js';
+import { cards } from '../data/cards.js';
+import { kinds } from '../data/sources.js';
+import { SITE, REPO, abs } from '../data/site.js';
+const jsonLd = [{ '@type': 'AboutPage', name: 'About GPU Anatomy', url: abs('/about/'), inLanguage: 'en', isPartOf: { '@id': `${SITE}/#site` }, about: { '@id': `${SITE}/#org` } }];
+const meaning = {
+  official: 'An NVIDIA whitepaper, datasheet, product page or user guide.', third: 'An independent teardown, the press or Wikipedia.', photo: 'You can count or read it yourself in a photo on the page.',
+  calc: 'Arithmetic on figures that have a source.', std: 'Engineering that you can find in a textbook.', est: 'Our own assumption, used to explain an idea. Do not quote it as a specification.',
+};
+---
+<Base title="About GPU Anatomy: how the facts are checked" description="What GPU Anatomy is, where its NVIDIA GPU figures come from, how they are checked, what the site leaves out and how to report a mistake." crumbs={[['About', '/about/']]} jsonLd={jsonLd}>
+  <section class="container intro">
+    <h1 class="display-s">About GPU Anatomy</h1>
+    <p class="lead">GPU Anatomy is an independent educational site that takes {gpus.length} NVIDIA GPUs apart, from the whole machine down to one transistor, and gives a source for every figure in the specifications.</p>
+    <Checked path="/about/" />
+  </section>
+  <div class="container guide">
+    <section class="group"><h2>Where the figures come from</h2>
+      <div class="prose"><p>Each fact on a product page carries one of these labels, with a link when there is a document behind it.</p></div>
+      <div class="table-scroll" role="region" aria-label="Labels for sources" tabindex="0"><table><caption>What the labels mean</caption><thead><tr><th scope="col">Label</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>{Object.entries(kinds).map(([k, name]) => <tr><th scope="row">{name}</th><td>{meaning[k]}</td></tr>)}</tbody></table></div>
+    </section>
+    <section class="group"><h2>How they are checked</h2><div class="prose">
+      <p>For {cards.length} graphics cards, a test repeats the arithmetic each time the site is built. CUDA cores × 2 × boost clock has to give the listed FP32 rate, and bus width × data rate ÷ 8 has to give the listed bandwidth, both within 1%. Other tests check that the numbers in the comparisons match the specifications.</p>
+      <p>When two sources disagree, the page uses NVIDIA’s own figure where there is one. When nothing is published, the page says so.</p>
+    </div></section>
+    <section class="group"><h2>What the 3D models are</h2><div class="prose">
+      <p>They are drawings built from published figures, not scans. NVIDIA does not publish drawings of its circuit boards. Each part says whether it was counted in a photo, follows the specification or shows a typical layout.</p>
+    </div></section>
+    <section class="group"><h2>What this site does not have</h2><div class="prose">
+      <p>It has no prices, no benchmarks and no frame rates. We have not measured these products ourselves. If you want to know how fast a card is in a certain game, read a reviewer who tested it.</p>
+      <p>It covers NVIDIA only, and it is not affiliated with NVIDIA. It has no advertising, no affiliate links and no accounts.</p>
+    </div></section>
+    <section class="group"><h2>Use the data, or report a mistake</h2><div class="prose">
+      <p>The specifications are free to copy as <a href="/specs/">a table, CSV or JSON</a> under CC BY-SA 4.0. The code is public on <a href={REPO}>GitHub</a>.</p>
+      <p>If a figure is wrong, please <a href={`${REPO}/issues`}>open an issue</a> with a link to a better source. Changes are listed on the <a href="/updates/">updates page</a>.</p>
+    </div></section>
+  </div>
+</Base>

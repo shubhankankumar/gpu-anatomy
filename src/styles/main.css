@@ -152,6 +152,12 @@ details .prose { padding: 0 0 var(--space-lg) var(--space-md); }
 .calc dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-md) 0 0; }
 .calc dt { font-size: var(--text-sm); color: var(--color-ink-2); }
 .calc dd { margin: 0; font: 600 var(--text-3xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.calc :is(select, input[type="number"]) { min-height: 48px; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); background: var(--color-paper-3); color: var(--color-ink); font: inherit; cursor: auto; }
+.calc .lead { font-size: var(--text-lead); color: var(--color-ink); }
+.checked + .actions { margin-top: var(--space-md); }
+.share { background: none; color: var(--color-ink); font-family: inherit; font-size: inherit; cursor: pointer; }
+.embed { margin-top: var(--space-lg); }
+.embed pre { margin-top: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-rule-2); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--text-sm)/1.5 var(--font-outlier); }
 .calc p { font-size: var(--text-sm); color: var(--color-muted); }
 
 .sources { margin: 0; padding: 0; list-style: none; }

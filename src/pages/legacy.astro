@@ -3,26 +3,29 @@ import '../styles/pages.css';
 import Base from '../layouts/Base.astro';
 import { legacy } from '../data/legacy.js';
 import { sources } from '../data/sources.js';
-import { SITE, UPDATED, abs } from '../data/site.js';
+import { gpus } from '../data/gpus.js';
+import { SITE, UPDATED, PUBLISHED, abs } from '../data/site.js';
 const title = 'Older NVIDIA GPUs: specs from GeForce 256 to RTX 3090 Ti';
 const description = 'Year, chip, transistors, memory and power of older NVIDIA GPUs, from the GeForce 256 of 1999 to the RTX 30 series, and why each one matters.';
 // The products that changed what a GPU is. Their reason is set in bold.
 const turning = ['GeForce 256 DDR', 'GeForce3', 'GeForce 8800 GTX', 'GeForce RTX 2080 Ti', 'Tesla P100', 'Tesla V100', 'A100'];
+// Some of these products also have a full page.
+const full = (name) => gpus.find((g) => g.name.replace(' Tensor Core GPU', '') === name.replace(' 12 GB', ''));
 const id = (era) => era.toLowerCase().replace(/, \d{4}.*/, '').replace(/[^a-z0-9]+/g, '-');
 const checked = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const jsonLd = [{ '@type': 'TechArticle', headline: title, description, url: abs('/legacy/'), inLanguage: 'en', dateModified: UPDATED, image: abs('/og/legacy.jpg'), author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, isPartOf: { '@id': `${SITE}/#site` } }];
+const jsonLd = [{ '@type': 'TechArticle', headline: title, description, url: abs('/legacy/'), inLanguage: 'en', datePublished: PUBLISHED, dateModified: UPDATED, image: abs('/og/legacy.jpg'), author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, isPartOf: { '@id': `${SITE}/#site` } }];
 ---
 <Base title={title} description={description} type="article" image="/og/legacy.jpg" crumbs={[['Older GPUs', '/legacy/']]} jsonLd={jsonLd}>
   <section class="container intro">
     <h1>Older NVIDIA GPUs</h1>
-    <p class="lead">NVIDIA marketed the GeForce 256 of 1999 as the first GPU. This page lists {legacy.flatMap(([, , rows]) => rows).length} products that were discontinued, replaced or made in small numbers, with key facts only.</p>
+    <p class="lead">NVIDIA marketed the GeForce 256 of 1999 as the first GPU. This page lists {legacy.flatMap(([, , rows]) => rows).length} products that were discontinued, replaced or made in small numbers, with key facts only. Names with a link have a full teardown.</p>
     <p class="checked">The reasons in <strong>bold</strong> mark the products that changed what a GPU can do. Facts last checked <time datetime={UPDATED}>{checked}</time>.</p>
   </section>
   <div class="container legacy">
     <nav class="jump" aria-label="Eras">{legacy.map(([era]) => <a href={`#${id(era)}`}>{era}</a>)}</nav>
     {legacy.map(([era, text, rows]) => <section class="group" id={id(era)}><h2>{era}</h2><p>{text}</p>
       <table class="old"><thead><tr><th scope="col">Product</th><th scope="col">Year</th><th scope="col">Chip</th><th scope="col">Transistors</th><th scope="col">Memory</th><th scope="col">Power</th><th scope="col">Why it matters</th></tr></thead>
-        <tbody>{rows.map(([name, year, chip, tr, mem, watts, line]) => <tr><th scope="row">{name}</th><td data-k="Year">{year}</td><td data-k="Chip">{chip}</td><td data-k="Transistors">{tr ?? 'Not listed'}</td><td data-k="Memory">{mem}</td><td data-k="Power">{watts ?? 'Not listed'}</td><td>{turning.includes(name) ? <strong>{line}</strong> : line}</td></tr>)}</tbody></table>
+        <tbody>{rows.map(([name, year, chip, tr, mem, watts, line]) => <tr><th scope="row">{full(name) ? <a href={`/gpu/${full(name).slug}/`}>{name}</a> : name}</th><td data-k="Year">{year}</td><td data-k="Chip">{chip}</td><td data-k="Transistors">{tr ?? 'Not listed'}</td><td data-k="Memory">{mem}</td><td data-k="Power">{watts ?? 'Not listed'}</td><td>{turning.includes(name) ? <strong>{line}</strong> : line}</td></tr>)}</tbody></table>
     </section>)}
     <p class="more">Figures come from <a href={sources.wiki.url}>Wikipedia’s list of NVIDIA GPUs</a>, used under CC BY-SA 4.0. NVIDIA does not publish sales for each model, so which products belong on this page is our own judgement. For newer products, see the <a href="/#catalog">current GPUs</a> or the <a href="/specs/">full spec table</a>.</p>
   </div>

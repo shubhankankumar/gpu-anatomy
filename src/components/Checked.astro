@@ -1,0 +1,8 @@
+---
+// The day the facts were last checked, and the day this page changed when that was later than publication.
+import { UPDATED, PUBLISHED, NAME, changed } from '../data/site.js';
+const { path, by = false } = Astro.props;
+const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const own = changed(path);
+---
+<p class="checked">{by && `By ${NAME}. `}Facts last checked <time datetime={UPDATED}>{day(UPDATED)}</time>.{own !== PUBLISHED && <> Page updated <time datetime={own}>{day(own)}</time>.</>}</p>

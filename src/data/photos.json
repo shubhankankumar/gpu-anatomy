@@ -510,5 +510,45 @@
   "license": "CC BY 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:RTX_50%E7%B3%BB%E6%98%BE%E5%8D%A1%E6%9D%A5%E4%BA%86%EF%BC%81NV%E6%9C%89%E5%93%AA%E4%BA%9B%E5%B9%B2%E8%B4%A7%EF%BC%9F_(2160p_60fps_VP9-128kbit_AAC)-00.18.49.165.png"
+ },
+ "3090-front": {
+  "w": 960,
+  "h": 720,
+  "author": "Adam Kapetanakis",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RTX_3090_Founders_Edition.jpg"
+ },
+ "3090-side": {
+  "w": 960,
+  "h": 1280,
+  "author": "Adam Kapetanakis",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RTX_3090_Founders_Edition!.jpg"
+ },
+ "3090-chip": {
+  "w": 960,
+  "h": 628,
+  "author": "Fritzchens Fritz from Berlin",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Nvidia@8nm@Ampere@GA102@GeForce_RTX_3090@S_TW_2032A1_SNNB9W.000_GA102-300-A1_DSC06025-DSC06107_(50740715646).jpg"
+ },
+ "3090-size": {
+  "w": 960,
+  "h": 796,
+  "author": "Benlisquare",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Size_comparison_between_RTX_3090_and_RTX_4090.jpg"
+ },
+ "3070-msi": {
+  "w": 960,
+  "h": 427,
+  "author": "TheStriker",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:MSI_GeForce_RTX_3070_VENTUS_3X_OC.jpg"
  }
 }

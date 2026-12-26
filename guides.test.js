@@ -71,3 +71,11 @@ test('guides: every product gets up to four, and every guide is reached from a p
   }
   assert.equal(reached.size, guides.length);
 });
+
+test('the model calculator lists every GPU once, smallest memory first, and agrees with the guide', async () => {
+  const { byMemory } = await import('./src/data/guides.js'), gb = byMemory.map((g) => g.gb);
+  assert.equal(new Set(byMemory.map((g) => g.slug)).size, gpus.length - 1); // the rack is not one GPU
+  assert.deepEqual(gb, [...gb].sort((a, b) => a - b));
+  assert.equal(modelNeeds(70, 0.5).total.toFixed(1), '42.0');
+  assert.equal(byMemory.find((g) => g.gb >= 42).gb, 48);
+});

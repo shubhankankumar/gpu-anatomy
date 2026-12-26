@@ -35,6 +35,7 @@ const extra = {
   'gb200-nvl72': 'Every figure covers the whole rack of 72 GPUs, not one GPU.',
   rubin: 'Press reports give a bandwidth of 19.2 TB/s.',
   h200: 'Core count and throughput are for the SXM module. The NVL card is limited to 600 W.',
+  a100: 'Memory and power are for the SXM4 module with 80 GB. PCIe cards are limited to 250 W or 300 W.',
   h100: 'Cores, memory, throughput and power are for the SXM5 module.',
   'dgx-spark': 'Power is for the chip. The power supply is rated at 240 W.',
 };
@@ -75,7 +76,7 @@ export const records = gpus.map(record);
 
 export const dataset = {
   name: 'NVIDIA GPU specifications',
-  description: `Specifications of ${records.length} NVIDIA products: chip, architecture, year, CUDA cores, memory size, type, bus and bandwidth, FP32 throughput, power, transistors and die size. It covers GeForce RTX 40 and 50, RTX workstation cards, data center GPUs, DGX Spark and Jetson modules.`,
+  description: `Specifications of ${records.length} NVIDIA products: chip, architecture, year, CUDA cores, memory size, type, bus and bandwidth, FP32 throughput, power, transistors and die size. It covers GeForce RTX 30, 40 and 50, RTX workstation cards, data center GPUs, DGX Spark and Jetson modules.`,
 };
 
 export const toJson = () => JSON.stringify({
@@ -96,6 +97,9 @@ export const oneLine = (r) => [
   `${num(r.memory_bandwidth_gb_s)} GB/s`, r.fp32_tflops && `${num(r.fp32_tflops)} TFLOPS FP32`, r.power_w && `${num(r.power_w)} W`,
   r.transistors_billion && `${r.transistors_billion} billion transistors`, r.die_mm2 && `${r.die_mm2} mm² die`,
 ].filter(Boolean).join(', ') + `.${r.notes ? ` ${r.notes}` : ''}`;
+
+export const readmeTable = () => ['| GPU | Chip | Year | Memory | Bandwidth | Power |', '|---|---|---|---|---|---|',
+  ...records.map((r) => `| [${r.name}](${r.url}) | ${r.chip} | ${r.year} | ${num(r.memory_gb)} GB ${r.memory_type} | ${num(r.memory_bandwidth_gb_s)} GB/s | ${r.power_w ? `${num(r.power_w)} W` : 'Not listed'} |`)].join('\n');
 
 // Handles only the tags that the page texts use. export.test.js fails if a new one appears.
 export const toMarkdown = (html) => html

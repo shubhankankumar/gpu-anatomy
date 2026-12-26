@@ -9,7 +9,7 @@ import { SITE, abs } from '../../data/site.js';
 export const getStaticPaths = () => groups.map(([name, id, text]) => ({ params: { id }, props: { name, id, text } }));
 const { name, id, text } = Astro.props;
 const list = records.filter((r) => r.family === name), slugs = new Set(list.map((r) => r.slug)), path = `/series/${id}/`;
-const label = { 'geforce-50': 'RTX 50 series', laptops: 'RTX 50 series laptop GPU', 'geforce-40': 'RTX 40 series', workstations: 'NVIDIA RTX workstation GPU', 'data-center': 'NVIDIA data center GPU', robots: 'DGX Spark and Jetson' }[id];
+const label = { 'geforce-50': 'RTX 50 series', laptops: 'RTX 50 series laptop GPU', 'geforce-40': 'RTX 40 series', 'geforce-30': 'RTX 30 series', workstations: 'NVIDIA RTX workstation GPU', 'data-center': 'NVIDIA data center GPU', robots: 'DGX Spark and Jetson' }[id];
 const columns = fields.filter(([k]) => ['chip', 'cuda_cores', 'memory_gb', 'memory_type', 'memory_bus_bits', 'memory_bandwidth_gb_s', 'power_w', 'transistors_billion', 'die_mm2'].includes(k));
 const pairs = comparisons.filter((c) => slugs.has(c.a.slug) || slugs.has(c.b.slug));
 const jsonLd = [{ '@type': 'CollectionPage', name: `${label} specs`, url: abs(path), isPartOf: { '@id': `${SITE}/#site` },

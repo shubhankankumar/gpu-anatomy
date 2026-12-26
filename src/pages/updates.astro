@@ -1,0 +1,18 @@
+---
+import '../styles/guides.css';
+import Base from '../layouts/Base.astro';
+import { UPDATES, SITE, abs } from '../data/site.js';
+const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const jsonLd = [{ '@type': 'WebPage', name: 'Updates to GPU Anatomy', url: abs('/updates/'), inLanguage: 'en', dateModified: UPDATES[0].date, isPartOf: { '@id': `${SITE}/#site` } }];
+---
+<Base title="What is new on GPU Anatomy" description="New GPU pages, comparisons, guides and corrections on GPU Anatomy, newest first, with an RSS feed." crumbs={[['Updates', '/updates/']]} jsonLd={jsonLd}>
+  <section class="container intro">
+    <h1 class="display-s">What is new</h1>
+    <p class="lead">New pages and corrections, newest first. You can also follow them in a feed reader with the <a href="/feed.xml">RSS feed</a>.</p>
+  </section>
+  <div class="container guide">{UPDATES.map((u) => <section class="group" id={u.id}>
+    <h2>{u.title}</h2><p class="checked"><time datetime={u.date}>{day(u.date)}</time></p>
+    <div class="prose"><p>{u.text}</p></div>
+    <ul class="sources">{u.links.map(([href, text]) => <li><a href={href}>{text}</a></li>)}</ul>
+  </section>)}</div>
+</Base>

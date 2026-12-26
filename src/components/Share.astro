@@ -1,0 +1,23 @@
+---
+// Hidden until the script runs, because it cannot work without one. It calls no outside service.
+---
+<button type="button" class="btn share" hidden>Share this page</button>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.share');
+  if (b && (navigator.share || navigator.clipboard)) {
+    const label = b.textContent;
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;
+      try {
+        if (navigator.share) return await navigator.share({ title: document.title, url });
+        await navigator.clipboard.writeText(url);
+        b.textContent = 'Link copied';
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return; // the reader closed the share sheet
+        b.textContent = 'Could not copy the link';
+      }
+      setTimeout(() => { b.textContent = label; }, 2500);
+    });
+  }
+</script>

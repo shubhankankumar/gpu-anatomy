@@ -57,6 +57,7 @@ const active = (g, f) => {
 
 const systems = {
   h100: (f) => `The NVIDIA H100 is a data center GPU from 2022, built for AI on the GH100 chip of the Hopper generation. The SXM5 module has ${f.cores} CUDA cores, ${f.memory} memory at ${f.bandwidth} and a limit of 700 W, while the PCIe card is held to 350 W. The module has ${f.r['Active SMs']} processors (SMs) switched on, so chips with a few faulty blocks can still be sold.`,
+  a100: (f) => `The NVIDIA A100 is a data center GPU from 2020, built for AI and science on the GA100 chip of the Ampere generation. The SXM4 module has ${f.cores} CUDA cores, ${f.memory} memory at ${f.bandwidth} and a limit of ${f.power}, and there are versions with 40 GB and as a PCIe card. It cannot use FP8, the one-byte number format that arrived with the H100.`,
   h200: (f) => `The NVIDIA H200 is the H100 chip with a larger, faster memory: ${f.memory} at ${f.bandwidth}. Released in 2024, it keeps the GH100 chip of the Hopper generation, ${f.cores} CUDA cores and the 700 W limit of the SXM module. That gives it 1.76 times the capacity and 1.43 times the bandwidth of the H100.`,
   b200: (f) => `The NVIDIA B200 is a data center GPU made of two dies that work as one, with ${f.r.Transistors.split(' on')[0]} transistors in total. This 2024 Blackwell module has ${f.cores} CUDA cores and ${f.memory} memory at ${f.bandwidth}, and it uses up to ${f.power}. Each die is close to the largest that a lithography machine can print.`,
   b300: (f) => `The NVIDIA B300, or Blackwell Ultra, is a 2025 data center GPU with ${f.memory} memory at ${f.bandwidth}. It has the same ${f.cores} CUDA cores as the B200, but it gives up most double-precision speed for 50% more dense FP4 throughput, ${f.r['FP4 tensor, dense']}. One module uses ${f.power}.`,
@@ -75,6 +76,7 @@ export function summary(g) {
     'GeForce RTX 50': `The NVIDIA ${g.name} is a ${g.year} desktop graphics card with ${f.cores} CUDA cores, ${f.memory} memory at ${f.bandwidth} and a power limit of ${power}.`,
     'GeForce RTX 50 laptops': `The NVIDIA ${g.name} is a ${g.year} laptop chip with ${f.cores} CUDA cores and ${f.memory} memory at ${f.bandwidth}, and laptop makers set its power limit from ${power}.`,
     'GeForce RTX 40': `Released in ${g.year}, the NVIDIA ${g.name} is a desktop graphics card with ${f.memory} memory at ${f.bandwidth}, ${f.cores} CUDA cores and a ${power} power limit.`,
+    'GeForce RTX 30': `The NVIDIA ${g.name} is a desktop graphics card from ${g.year} with ${f.memory} memory at ${f.bandwidth}, ${f.cores} CUDA cores and a power limit of ${power}.`,
     Workstations: `The NVIDIA ${g.name} is a professional workstation card with ${f.memory} memory. Released in ${g.year}, it has ${f.cores} CUDA cores, a bandwidth of ${f.bandwidth} and a power limit of ${power}.`,
     'Data center': `The NVIDIA ${g.name} is a ${g.year} server card for AI, graphics and video that runs within ${power}. It carries ${f.memory} memory at ${f.bandwidth} and ${f.cores} CUDA cores.`,
   }[g.group];
@@ -83,7 +85,7 @@ export function summary(g) {
 
 const pairs = {
   'rtx-5090': 'rtx-4090', 'rtx-4090': 'rtx-5090', 'rtx-5070': 'rtx-5070-ti', 'rtx-4070-ti-super': 'rtx-4070-ti', 'rtx-4080': 'rtx-4080-super',
-  rubin: 'b300', b300: 'b200', b200: 'h200', h200: 'h100', h100: 'h200', l40s: 'h100', l4: 'l40s', 'dgx-spark': 'rtx-5070', 'gb200-nvl72': null, 'rtx-pro-2000-blackwell': 'rtx-pro-4000-blackwell',
+  rubin: 'b300', b300: 'b200', b200: 'h200', h200: 'h100', h100: 'h200', a100: 'h100', l40s: 'h100', l4: 'l40s', 'dgx-spark': 'rtx-5070', 'gb200-nvl72': null, 'rtx-pro-2000-blackwell': 'rtx-pro-4000-blackwell',
 };
 export function sibling(g) {
   if (g.slug in pairs) return find(pairs[g.slug]);
@@ -125,15 +127,15 @@ export function questions(g) {
   const [count, dies] = r.Transistors?.split(' on ') ?? [], partly = Number(r.SMs?.match(/of (\d+)/)?.[1]) > f.sms;
   const transistors = count && { q: `How many transistors are in the ${s}${r['Die size'] ? ', and how big is its die' : ''}?`, a: `The ${s} has ${count} transistors${dies ? `, spread over ${dies.replace('2', 'two')}` : ` on ${g.chip.startsWith('A') ? 'an' : 'a'} ${g.chip} die of ${r['Die size']}`}.${partly ? ' The count is for the whole chip, including the parts that are switched off.' : ''}` };
 
-  const all = Number(r.SMs?.match(/of (\d+)/)?.[1]), off = (all - f.sms) * 128;
-  const cores = f.cores && { q: `How many CUDA cores does the ${s} have?`, a: `The ${s} has ${f.cores} CUDA cores, in ${f.sms} processors (SMs) of 128 each.${off > 0 ? ` A full ${g.chip} chip has ${n(all * 128)}, so ${n(off)} are switched off.` : off === 0 ? ` That is every core on the ${g.chip} chip.` : ''}${g.slug === 'h100' ? ' These figures are for the SXM5 module: the PCIe card has 114 SMs, or 14,592 cores.' : ''}${g.group.startsWith('GeForce') && r.FP32 ? ` Together they reach ${r.FP32} of FP32 arithmetic, a figure that does not predict game speed across generations.` : ''}` };
+  const all = Number(r.SMs?.match(/of (\d+)/)?.[1]), per = g.model.perSM ?? 128, off = (all - f.sms) * per;
+  const cores = f.cores && { q: `How many CUDA cores does the ${s} have?`, a: `The ${s} has ${f.cores} CUDA cores, in ${f.sms} processors (SMs) of ${per} each.${off > 0 ? ` A full ${g.chip} chip has ${n(all * per)}, so ${n(off)} are switched off.` : off === 0 ? ` That is every core on the ${g.chip} chip.` : ''}${g.slug === 'h100' ? ' These figures are for the SXM5 module: the PCIe card has 114 SMs, or 14,592 cores.' : ''}${g.group.startsWith('GeForce') && r.FP32 ? ` Together they reach ${r.FP32} of FP32 arithmetic, a figure that does not predict game speed across generations.` : ''}` };
 
   const watts = Number(f.power?.match(/([\d,]+) W/)?.[1].replace(',', ''));
   const power = soc
     ? { q: `Does the ${s} go in a PCI Express slot?`, a: g.slug === 'dgx-spark' ? `No. The DGX Spark is a complete computer with its own ${r['Power supply']} supply. Its GB10 chip accounts for ${r['Chip power']} of that.` : `No. The ${s} is a module of ${r.Size} that plugs into a carrier board through a ${r.Connector.replace(' pins', '-pin')} connector. It uses ${f.power}, depending on the limit its designer sets.` }
     : g.slug.endsWith('-laptop') ? { q: `How much power does the ${s} use?`, a: `The ${s} runs at ${f.power}. The laptop maker chooses the limit, so the same GPU can be slower in one laptop than in another.` }
     : watts <= 75 ? { q: `Does the ${s} need a power cable?`, a: `No. The ${s} uses ${f.power}, and a PCI Express slot can supply 75 W, so it runs from the slot alone.${g.kind === 'Data center card' ? ' It has no fan, so it depends on the airflow of a server.' : ''}` }
-    : hbm ? { q: `How much power does the ${s} use?`, a: `The ${s} uses ${f.power}${/up to|about/.test(f.power) ? '' : ' at most'}${g.slug === 'h100' ? ' as an SXM5 module, and 350 W as a PCIe card' : g.slug === 'h200' ? ' as an SXM module, and up to 600 W as an NVL card' : ''}. ${/^h/.test(g.slug) ? 'The module' : 'It'} needs a server built for it and does not draw its power from a PCI Express slot.` }
+    : hbm ? { q: `How much power does the ${s} use?`, a: `The ${s} uses ${f.power}${/up to|about/.test(f.power) ? '' : ' at most'}${g.slug === 'h100' ? ' as an SXM5 module, and 350 W as a PCIe card' : g.slug === 'a100' ? ' as an SXM4 module, and 250 W or 300 W as a PCIe card' : g.slug === 'h200' ? ' as an SXM module, and up to 600 W as an NVL card' : ''}. ${/^[ha]\d/.test(g.slug) ? 'The module' : 'It'} needs a server built for it and does not draw its power from a PCI Express slot.` }
     : { q: `How much power does the ${s} use?`, a: `The ${s} uses up to ${f.power}. A PCI Express slot supplies at most 75 W, so the card needs a power cable and cannot run from the slot alone.${g.kind === 'Data center card' ? ' It has no fan and relies on the airflow of a server.' : ''}` };
 
   const purpose = g.slug === 'dgx-spark' && { q: 'What is the DGX Spark used for?', a: 'The DGX Spark is for developing AI on a desk. A model too large for any gaming card can be loaded, tested and adjusted on it, then moved to a data center GPU, because both run the same software.' };

@@ -2,6 +2,8 @@
 import { gpus } from './gpus.js';
 import { chips, archs } from './chips.js';
 import { legacy } from './legacy.js';
+import { SPARE, formats, modelNeeds } from './fit.js';
+export { modelNeeds };
 
 const n = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const bySlug = Object.fromEntries(gpus.map((g) => [g.slug, g]));
@@ -42,6 +44,7 @@ const oldOf = (name) => old.find((o) => o.name === name);
 const known = new Map();
 for (const [chip, c] of Object.entries(chips)) known.set(chip, { chip, millions: c.transistors * 1000, area: c.area, dies: 1 });
 known.set('GH100', { chip: 'GH100', millions: count(spec(G('h100'), 'Transistors')), area: num(spec(G('h100'), 'Die size')), dies: 1 });
+known.set('GA100', { chip: 'GA100', millions: count(spec(G('a100'), 'Transistors')), area: num(spec(G('a100'), 'Die size')), dies: 1 });
 for (const slug of ['b200', 'b300', 'rubin']) known.set(G(slug).chip, { chip: G(slug).chip, millions: count(spec(G(slug), 'Transistors')), dies: 2 });
 for (const o of old) if (o.millions && !/×/.test(o.chip) && !known.has(o.chip)) known.set(o.chip, { chip: o.chip, millions: o.millions, dies: 1 });
 export const ranking = [...known.values()].map((c) => {
@@ -65,7 +68,7 @@ const eras = [
   ['Pascal', ['GeForce GTX 1080', 'GeForce GTX 1080 Ti', 'Tesla P100'], 'Much higher clocks, and the first use of HBM and NVLink.'],
   ['Volta', ['Tesla V100', 'TITAN V'], 'The first tensor cores, for matrix arithmetic.'],
   ['Turing', ['GeForce RTX 2080 Ti', 'GeForce GTX 1660 Ti', 'T4'], 'The first ray tracing cores.'],
-  ['Ampere', ['GeForce RTX 3090', 'A100'], 'Four-level memory signals on GeForce, and data center GPUs that can be split into seven.', ['jetson-orin']],
+  ['Ampere', [], 'Four-level memory signals on GeForce, and data center GPUs that can be split into seven.', ['rtx-3090', 'a100', 'jetson-orin']],
   ['Ada Lovelace', [], 'A much larger L2 cache and third-generation ray tracing cores.', ['rtx-4090', 'rtx-6000-ada', 'l4']],
   ['Hopper', [], 'FP8 arithmetic and larger tensor cores, on a die near the printing limit.', ['h100', 'h200']],
   ['Blackwell', [], 'FP4 arithmetic. GDDR7 on graphics cards, and two dies in one package for data centers.', ['rtx-5090', 'b200', 'b300']],
@@ -77,10 +80,7 @@ const eraMost = ([, was, , now = []]) => Math.max(...was.map((x) => oldOf(x).mil
 const p90 = F('rtx-4090'), p5090 = F('rtx-5090'), h1 = F('h100'), b2 = F('b200'), ru = F('rubin');
 const reads = (f) => f.gbs / f.gb;
 
-// Language models: GB of weights = billions of parameters × bytes each. SPARE is our own allowance for everything that is not weights.
-const SPARE = 0.2;
-const formats = [['FP16', 2], ['FP8', 1], ['FP4', 0.5]];
-export const modelNeeds = (billions, bytes) => ({ weights: billions * bytes, total: billions * bytes * (1 + SPARE) });
+export const byMemory = [...flat].sort((a, b) => a.gb - b.gb || b.gbs - a.gbs).map((f) => ({ slug: f.g.slug, name: f.g.name, gb: f.gb }));
 const sizes = [...new Set(flat.map((f) => f.gb))].sort((a, b) => a - b);
 const holds = (gb) => { const s = sizes.find((x) => x >= gb); return s ? { s, who: flat.filter((f) => f.gb === s).slice(0, 2).map((f) => gpu(f.g.slug)) } : null; };
 const kv = { layers: 80, width: 2048, bytes: 2, tokens: 8000 };
@@ -111,6 +111,8 @@ const linkRows = [['GeForce RTX 50', 8], ['GeForce RTX 40', 8], ['GeForce RTX 50
   const fs = desk.filter((f) => f.g.group === group && (f.g.model.lanes ?? 16) === lanes), own = speeds[group === 'GeForce RTX 50' ? 'Gen 5' : 'Gen 4'];
   return [list(fs.map((f) => gpu(f.g.slug))), `${lanes}`, ...['Gen 5', 'Gen 4', 'Gen 3'].map((b) => `${Math.min(own, speeds[b]) * lanes} GB/s`)];
 });
+
+const vramTable = (caption, keep) => ({ caption, head: ['GPU', 'Memory', 'Bandwidth', 'Power', 'Year'], rows: [...flat].filter(keep).sort((a, b) => b.gb - a.gb || b.gbs - a.gbs).map((f) => [gpu(f.g.slug, f.g.name), `${n(f.gb)} GB ${f.type}`, tb(f.gbs), f.g.slug === 'rubin' ? 'Not listed' : `${n(f.watts)} W`, `${f.g.year}`]) });
 
 // Each guide: h1, title and description for the head, lead (the direct answer), sections [heading, html, table?], the GPUs and guides to link, and source keys.
 export const guides = [
@@ -207,7 +209,7 @@ export const guides = [
   },
   {
     slug: 'gpu-memory-bandwidth', h1: 'How is GPU memory bandwidth calculated?', title: 'How to calculate GPU memory bandwidth, with a table',
-    description: 'Bus width in bits × data rate in Gb/s ÷ 8 = GB/s. The formula worked out for every GeForce RTX 40 and RTX 50 desktop card.',
+    description: 'Bus width in bits × data rate in Gb/s ÷ 8 = GB/s. The formula worked out for GeForce RTX 30, 40 and 50 desktop cards.',
     lead: `To calculate GPU memory bandwidth, multiply the bus width in bits by the data rate in gigabits per second, then divide by 8. The ${gpu('rtx-5090', 'GeForce RTX 5090')} has a ${p5090.bits}-bit bus at ${p5090.pin} Gb/s, so ${p5090.bits} × ${p5090.pin} ÷ 8 = ${n(calcBandwidth(p5090.bits, p5090.pin))} GB/s.`,
     sections: [
       ['What do the parts of the formula mean?', `<p><strong>Bus width</strong> is the number of data wires between the GPU and its memory. Each GDDR channel has 32 wires, so a ${p5090.bits}-bit bus has ${p5090.bits / 32} channels. <strong>Data rate</strong> is how many bits each wire carries in a second. Dividing by 8 turns bits into bytes.</p><p>Bandwidth is not capacity. Capacity says how much the memory can hold. Bandwidth says how quickly the GPU can read or write it.</p>`],
@@ -241,7 +243,7 @@ export const guides = [
     lead: `A current NVIDIA GPU has between ${chips.GB207.transistors} billion and ${n(ranking[0].millions / 1000)} billion transistors. The ${gpu('rubin', 'Rubin GPU')} has the most in our catalog, ${n(ranking[0].millions / 1000)} billion on two dies. The most on a single die is ${biggestDie.millions / 1000} billion, on the ${biggestDie.chip} chip in the ${gpu('rtx-5090', 'GeForce RTX 5090')}.`,
     sections: [
       ['How many transistors are in an RTX 5090, an RTX 4090 and an H100?', `<p>The chip in the RTX 5090 has ${chips.GB202.transistors} billion, the one in the ${gpu('rtx-4090', 'RTX 4090')} has ${chips.AD102.transistors} billion and the ${gpu('h100', 'H100')} has ${ranking.find((c) => c.chip === 'GH100').millions / 1000} billion. Their dies measure ${chips.GB202.area}, ${chips.AD102.area} and ${ranking.find((c) => c.chip === 'GH100').area} mm².</p>`],
-      ['Which NVIDIA chip has the most transistors?', `<p>The ranking covers every chip on this site with a published count. It leaves out four data center chips, because the table we use gives no figure for them: GK210, GP100, GV100 and GA100. The Jetson and DGX Spark processors have no published count in our sources either. Counts are for the full chip, including parts that a product may have switched off.</p>`,
+      ['Which NVIDIA chip has the most transistors?', `<p>The ranking covers every chip on this site with a published count. It leaves out three data center chips, because the table we use gives no figure for them: GK210, GP100 and GV100. The Jetson and DGX Spark processors have no published count in our sources either. Counts are for the full chip, including parts that a product may have switched off.</p>`,
         { caption: 'NVIDIA chips by transistor count', head: ['Rank', 'Chip', 'Transistors', 'First seen', 'Die area', 'Density', 'Used in'], rows: ranking.map((c, i) => [`${i + 1}`, c.chip, `${amount(c.millions)}${c.dies > 1 ? ' on 2 dies' : ''}`, `${c.year}`, c.area ? `${c.area} mm²` : 'Not listed', c.area ? `${n(c.millions / c.area)} million per mm²` : 'Not listed', list(c.used)]) }],
       ['How fast has the number grown?', `<p>The GeForce 256 of ${smallest.year} had ${amount(smallest.millions)} transistors. The RTX 5090 chip of ${biggestDie.year} has ${amount(biggestDie.millions)}, which is ${n(biggestDie.millions / smallest.millions)} times as many. That is ${n(doublings, 1)} doublings in ${years} years, or one doubling about every ${n(years / doublings, 1)} years on a single die.</p><p>Growth has slowed on graphics cards. From AD102 in ${ranking.find((c) => c.chip === 'AD102').year} to GB202 in ${biggestDie.year}, the count rose by ${n((chips.GB202.transistors / chips.AD102.transistors - 1) * 100)}% and the area by ${n((chips.GB202.area / chips.AD102.area - 1) * 100)}%. Both use the same TSMC 4N process, so the larger chip got its extra transistors from extra area.</p>`],
       ['Why do the largest GPUs use two dies?', `<p>A lithography machine can expose a rectangle of at most about 858 mm². The GH100 chip in the ${gpu('h100', 'H100')} is ${ranking.find((c) => c.chip === 'GH100').area} mm², or ${pct(ranking.find((c) => c.chip === 'GH100').area / 858)} of that limit. To go further, NVIDIA joined two dies in the ${gpu('b200', 'B200')}, which has ${n(b2.g.model.transistors)} billion transistors, or ${n(b2.g.model.transistors / 2)} billion on each die.</p>`],
@@ -293,13 +295,13 @@ export const guides = [
       ['How do you work it out?', `<p>Every parameter is one stored number. <strong>FP16</strong> uses 2 bytes, <strong>FP8</strong> uses 1 and <strong>FP4</strong> uses half a byte. One billion parameters at one byte each take one gigabyte, so the arithmetic is easy to do in your head.</p><p>The weights are not everything. The GPU also stores the conversation so far and temporary results. We add ${pct(SPARE)} for that. The allowance is our own assumption. Long conversations or many users at once need more.</p>`,
         { caption: `Memory needed, with ${pct(SPARE)} added to the weights`, head: ['Parameters', 'Format', 'Weights', 'With working room', 'Smallest memory that holds it', 'For example'], rows: [7, 13, 34, 70, 120, 405].flatMap((b) => formats.map(([f, bytes]) => { const m = modelNeeds(b, bytes), h = holds(m.total); return [`${b} billion`, f, `${n(m.weights, 1)} GB`, `${n(m.total, 1)} GB`, h ? `${n(h.s)} GB` : 'More than one GPU', h ? list(h.who) : `${Math.ceil(m.total / F('b300').gb)} × ${gpu('b300', 'B300')} by capacity`]; })) }],
       ['What is the largest model a GPU can hold?', `<p>Turn the sum around: divide the memory by ${1 + SPARE} and then by the bytes for each parameter. The last column is a limit on speed. To write one word-piece for one user, the GPU has to read all active weights once. If the weights fill the memory apart from the working room, bandwidth divided by weights gives the most it could write in a second. Real speed is lower.</p>`,
-        { caption: 'Largest model by GPU memory', head: ['GPU', 'Memory', 'Largest in FP16', 'Largest in FP4', 'Upper limit for one user'], rows: ['rtx-5060', 'rtx-5070', 'rtx-5080', 'rtx-4090', 'rtx-5090', 'rtx-6000-ada', 'rtx-pro-6000-blackwell', 'dgx-spark', 'h100', 'h200', 'b200', 'b300'].map(F).map((f) => [gpu(f.g.slug), `${n(f.gb)} GB`, `${n(Math.floor(f.gb / (1 + SPARE) / 2))} billion`, `${n(Math.floor(f.gb / (1 + SPARE) / 0.5))} billion`, `${n(f.gbs / (f.gb / (1 + SPARE)), 1)} per second`]) }],
+        { caption: 'Largest model by GPU memory', head: ['GPU', 'Memory', 'Largest in FP16', 'Largest in FP4', 'Upper limit for one user'], rows: ['rtx-5060', 'rtx-5070', 'rtx-5080', 'rtx-3090', 'rtx-4090', 'rtx-5090', 'rtx-6000-ada', 'rtx-pro-6000-blackwell', 'dgx-spark', 'a100', 'h100', 'h200', 'b200', 'b300'].map(F).map((f) => [gpu(f.g.slug), `${n(f.gb)} GB`, `${n(Math.floor(f.gb / (1 + SPARE) / 2))} billion`, `${n(Math.floor(f.gb / (1 + SPARE) / 0.5))} billion`, `${n(f.gbs / (f.gb / (1 + SPARE)), 1)} per second`]) }],
       ['Does a model that fits also run fast?', `<p>Not always. Capacity decides whether it runs, and bandwidth sets the limit on speed. The ${gpu('dgx-spark')} has ${F('dgx-spark').gb} GB, ${n(F('dgx-spark').gb / p5090.gb)} times as much as an ${gpu('rtx-5090')}, but moves only ${tb(F('dgx-spark').gbs)} against ${tb(p5090.gbs)}. It holds larger models and writes more slowly.</p><p>Two things change the picture. Serving many users together shares each read of the weights. And a <em>mixture of experts</em> model reads only part of its weights for each word, although all of them still have to fit in memory.</p>`],
       ['How much memory does the conversation take?', `<p>For each layer, the model keeps two lists of numbers for every word-piece it has seen. This store is called the KV cache. Its size is layers × numbers for each layer × bytes × word-pieces.</p><p>Take an invented model with ${kv.layers} layers, ${n(kv.width)} numbers for each layer and word-piece, and ${kv.bytes} bytes for each number. One word-piece takes ${kv.layers} × ${n(kv.width)} × ${kv.bytes} = ${n(kv.each)} bytes. A conversation of ${n(kv.tokens)} word-pieces takes ${n(kv.each * kv.tokens / 1e9, 1)} GB, and ten such users need ${n(kv.each * kv.tokens / 1e8)} GB. The real figure depends on the design of the model.</p>`],
       ['Does a smaller format make the model worse?', `<p>It loses some precision. FP4 can express only 16 different values, so the weights have to be rounded. NVIDIA’s NVFP4 format is designed to keep accuracy by giving each small group of numbers its own scale. How much quality is lost depends on the model and on the method, so test it on your own task.</p>`],
       ['Can you combine several GPUs, and what is NVLink?', `<p>Yes, if the software splits the model. <strong>NVLink</strong> is NVIDIA’s direct connection between GPUs, much faster than PCI Express. The parts then have to exchange results at every step, so the link matters. Eight ${gpu('h100', 'H100')} modules hold ${8 * h1.gb} GB together and are joined by ${gpu('h100', 'NVLink', 'nvlink')} at 900 GB/s for each GPU. Training needs far more memory than the figures here, because it also stores gradients and the state of the optimizer.</p>`],
     ],
-    gpus: ['rtx-5090', 'rtx-pro-6000-blackwell', 'dgx-spark', 'h200', 'b300'], related: ['gpu-memory-bandwidth', 'gddr6-gddr6x-gddr7-hbm', 'gpu-tflops'], sources: ['h100', 'h200', 'dgxb200', 'spark', 'ada', 'bw', 'bwpro', 'wiki'],
+    gpus: ['rtx-5090', 'rtx-pro-6000-blackwell', 'dgx-spark', 'h200', 'b300'], related: ['nvidia-gpus-by-vram', 'gpu-memory-bandwidth', 'gddr6-gddr6x-gddr7-hbm'], sources: ['ampere', 'a100ds', 'h100', 'h200', 'dgxb200', 'spark', 'ada', 'bw', 'bwpro', 'wiki'],
   },
   {
     slug: 'why-chips-have-disabled-parts', h1: 'Why are GPU chips sold with parts disabled?', title: 'Why GPUs are sold with parts of the chip disabled',
@@ -324,6 +326,7 @@ export const guides = [
     sections: [
       ['Which data center GPUs have NVLink, and how fast is it?', `<p>NVLink is NVIDIA’s direct connection between GPUs. The figures are totals for one GPU, counting both directions. Modules in a server connect through NVLink switches. Cards that stand in a PCI Express slot use a bridge, a small connector that joins neighbouring cards.</p>`,
         { caption: 'Data center products with NVLink', head: ['Product', 'NVLink for each GPU', 'How the GPUs are joined'], rows: [
+          [gpu('a100', 'A100 SXM'), spec(G('a100'), 'NVLink'), 'Switches, 8 GPUs in a server'],
           ['A100 80 GB, PCIe card', '600 GB/s', 'Bridge between 2 cards'],
           ['H100 NVL card', '600 GB/s', 'Bridge between cards'],
           [gpu('h100', 'H100 SXM'), spec(G('h100'), 'NVLink'), 'Switches, 8 GPUs in a server'],
@@ -366,7 +369,7 @@ export const guides = [
       ['Which generation supports which format?', `<p>The number is the count of bits used for each value. FP8 takes one byte and FP4 takes half a byte. “Yes” means that NVIDIA lists the format for the tensor cores, the part of the chip that multiplies matrices. “No” means that its tables leave the format out or mark it “N/A”.</p>`,
         { caption: 'FP8 and FP4 in the tensor cores, by generation', head: ['Generation', 'FP8', 'FP4', 'Products'], rows: [
           ['Turing', 'No', 'No', 'GeForce RTX 20 series, T4'],
-          ['Ampere', 'No', 'No', `GeForce RTX 30 series, A100, ${gpu('jetson-orin')}`],
+          ['Ampere', 'No', 'No', `${gpu('rtx-3090')} and the RTX 30 series, ${gpu('a100', 'A100')}, ${gpu('jetson-orin')}`],
           ['Ada Lovelace', 'Yes', 'No', `${gpu('rtx-4090')} and the RTX 40 series, ${gpu('rtx-6000-ada')}, ${gpu('l40s')}, ${gpu('l4')}`],
           ['Hopper', 'Yes', 'No', `${gpu('h100')}, ${gpu('h200')}`],
           ['Blackwell, graphics', 'Yes', 'Yes', `${gpu('rtx-5090')} and the RTX 50 series, ${gpu('rtx-pro-6000-blackwell')}, ${gpu('dgx-spark')}`],
@@ -376,7 +379,7 @@ export const guides = [
       ['Can an RTX 4090 run an FP4 model?', `<p>It can store one, but its tensor cores have no FP4 mode. NVIDIA’s Blackwell whitepaper marks FP4 as “N/A” for the ${gpu('rtx-4090')}. Software therefore has to turn the weights into a larger format before the arithmetic. You keep the saving in memory and lose the gain in speed.</p><p>So for an RTX 40 card, FP8 is the smallest floating-point format with hardware support. Four-bit files in other formats, such as those used by popular programs for local chatbots, work in the same way: small in memory, larger during the arithmetic.</p>`],
       ['How much faster is FP4 than FP8?', `<p>Twice as fast at peak, on the same chip. Halving the size of the number doubles how many the tensor cores can multiply in each step. The whitepaper gives these figures without sparsity:</p>`,
         { caption: 'Peak tensor throughput from the NVIDIA Blackwell whitepaper, dense', head: ['Card', 'FP16', 'FP8', 'FP4'], rows: [
-          ['GeForce RTX 3090', '142.3 TFLOPS', 'Not supported', 'Not supported'],
+          [gpu('rtx-3090', 'GeForce RTX 3090'), '142.3 TFLOPS', 'Not supported', 'Not supported'],
           [gpu('rtx-4090', 'GeForce RTX 4090'), '330.3 TFLOPS', '660.6 TFLOPS', 'Not supported'],
           [gpu('rtx-5090', 'GeForce RTX 5090'), '419 TFLOPS', '838 TFLOPS', '1,676 TFLOPS'],
         ] }],
@@ -390,7 +393,7 @@ export const guides = [
   {
     slug: 'pcie-x8-vs-x16-gpus', h1: 'Which GPUs use PCIe x8, and does it matter?', title: 'PCIe x8 vs x16: which RTX cards use 8 lanes?',
     description: 'The RTX 5060 Ti, 5060, 5050, 4060 Ti and 4060 use 8 PCIe lanes, not 16. The speed on Gen 3, 4 and 5 boards, and when it matters.',
-    lead: `The GeForce ${list(desk.filter((f) => f.g.model.lanes === 8).map((f) => gpu(f.g.slug)))} connect with 8 PCI Express lanes. All the larger RTX 50 and RTX 40 desktop cards use 16. Eight lanes matter little while the work fits in the card’s own memory, and much more when it does not, above all on an older motherboard.`,
+    lead: `The GeForce ${list(desk.filter((f) => f.g.model.lanes === 8).map((f) => gpu(f.g.slug)))} connect with 8 PCI Express lanes. All the larger RTX 50 and RTX 40 desktop cards use 16, and so do the RTX 30 cards in our catalog. Eight lanes matter little while the work fits in the card’s own memory, and much more when it does not, above all on an older motherboard.`,
     sections: [
       ['How many PCIe lanes does each card use?', `<p>An eight-lane card usually has the same full-length shape as a 16-lane one, so its size does not tell you. The table takes the lane count of each desktop card and works out the speed in three kinds of motherboard. A card always runs at the generation of the slower side.</p>`,
         { caption: 'Peak speed each way, before overhead', head: ['Cards', 'Lanes', 'Gen 5 board', 'Gen 4 board', 'Gen 3 board'], rows: linkRows }],
@@ -401,6 +404,21 @@ export const guides = [
       ['Why does NVIDIA use only eight lanes?', `<p>Each lane needs its own circuits at the edge of the chip. On a small die such as the ${n(chips.GB206.area)} mm² ${G('rtx-5060').chip}, leaving out half of them saves area and cost. The workstation cards ${list(flat.filter((f) => f.g.group === 'Workstations' && f.g.model.lanes === 8).map((f) => gpu(f.g.slug)))} are built from small chips and use eight lanes as well.</p><p>An eight-lane card in a 16-lane slot is therefore normal and not a fault. If a monitoring program reports fewer than eight while a game is running, check that the card is seated properly and that it is in the slot nearest the CPU. Some boards also share lanes between that slot and an SSD.</p>`],
     ],
     gpus: ['rtx-5060-ti', 'rtx-5060', 'rtx-4060-ti', 'rtx-5050'], related: ['gpu-memory-bandwidth', 'why-gpus-have-8-12-16-gb', 'nvidia-gpus-with-nvlink'], sources: ['wiki', 'bw', 'ada', 'hopper'],
+  },
+  {
+    slug: 'nvidia-gpus-by-vram', h1: 'NVIDIA GPUs by VRAM, from 8 GB to 288 GB', title: 'NVIDIA GPUs by VRAM: 8, 12, 16, 24 GB and more',
+    description: 'Every NVIDIA GPU in our catalog grouped by memory: 8, 10, 12, 16, 24 and 32 GB cards, then workstation and data center GPUs.',
+    lead: `Among NVIDIA GeForce cards, the most VRAM is ${p5090.gb} GB on the ${gpu('rtx-5090')}. For 24 GB the choices are the ${gpu('rtx-4090')}, the ${gpu('rtx-3090')} and the ${gpu('rtx-5090-laptop')}. Workstation cards go up to ${F('rtx-pro-6000-blackwell').gb} GB, and one data center GPU holds as much as ${Math.max(...flat.map((f) => f.gb))} GB.`,
+    sections: [
+      ['Which NVIDIA GPUs have 8 GB?', `<p>These are the entry cards of each series. Eight gigabytes is enough for many games at 1080p. It is tight for new games with high texture settings, and it limits a local language model to about ${n(Math.floor(8 / (1 + SPARE) / 0.5))} billion parameters in FP4.</p><p>Look at the exact version before you buy. The ${gpu('rtx-5060-ti')} and the ${gpu('rtx-4060-ti')} are sold with 8 GB or 16 GB, and the ${gpu('rtx-5070-laptop')} with 8 GB or 12 GB. The name on the box is the same.</p>`, vramTable('NVIDIA GPUs with 8 GB', (f) => f.gb === 8)],
+      ['Which NVIDIA GPUs have 10 or 12 GB?', `<p>Twelve gigabytes usually means a 192-bit bus: six memory channels with a 2 GB chip on each. The ${gpu('rtx-3080')} is the odd one, with ten channels and 1 GB on each.</p><p>The ${gpu('rtx-3060')} is the slowest card in this group and holds as much as an ${gpu('rtx-5070')}. That is why people who run AI models at home still look for it.</p>`, vramTable('NVIDIA GPUs with 10 or 12 GB', (f) => f.gb === 10 || f.gb === 12)],
+      ['Which NVIDIA GPUs have 16 or 20 GB?', `<p>This is the middle of the current range. The GeForce cards in the table have a 256-bit bus. The versions of the ${gpu('rtx-5060-ti')} and ${gpu('rtx-4060-ti')} with 16 GB are not listed again, because they have the bandwidth of the 8 GB cards: ${tb(F('rtx-5060-ti').gbs)} and ${tb(F('rtx-4060-ti').gbs)}. They hold more, and read it no faster.</p>`, vramTable('NVIDIA GPUs with 16 or 20 GB', (f) => f.gb === 16 || f.gb === 20)],
+      ['Which NVIDIA GPUs have 24 GB?', `<p>The ${gpu('rtx-3090')} and ${gpu('rtx-4090')} are the desktop GeForce cards here. Neither is in the current RTX 50 range, which goes from 16 GB straight to ${p5090.gb} GB. The ${gpu('l4')} shows how little capacity says about speed. It holds as much as an RTX 4090 and reads it at less than a third of the rate, on ${F('l4').watts} W.</p>`, vramTable('NVIDIA GPUs with 24 GB', (f) => f.gb === 24)],
+      ['Which NVIDIA cards have 32 GB or more?', `<p>Apart from the ${gpu('rtx-5090')}, these are professional cards. They reach their size by putting memory chips on both sides of the board, or by using denser chips. The ${gpu('rtx-pro-6000-blackwell')} does both, on the same chip as the RTX 5090.</p>`, vramTable('NVIDIA cards with 32 GB or more', (f) => f.gb >= 32 && f.g.model.mem && f.g.model.form !== 'soc')],
+      ['Which data center GPUs and small computers have the most memory?', `<p>Data center GPUs keep their memory in stacks beside the chip. This is HBM, and it is many times faster than the memory of a card. The ${gpu('dgx-spark')} and the Jetson modules work the other way round. Their CPU and GPU share one large, slow memory, so they can load a big model and need time to read it.</p>`, vramTable('Data center GPUs and small computers by memory', (f) => !f.g.model.mem || f.g.model.form === 'soc')],
+      ['How much VRAM do you need?', `<p>For games, it depends on the resolution and the texture setting, and tests of the games you play answer it better than a rule. For language models there is a sum: parameters times bytes for each one, plus about ${pct(SPARE)}. Our guide to ${guide('gpu-memory-for-language-models', 'memory for language models')} has a calculator that lists the GPUs a model fits on.</p><p>More VRAM does not make a GPU faster by itself. It prevents the sudden slowdown that comes when the data no longer fits. To see how quickly a card can read its memory, compare the ${guide('gpu-memory-bandwidth', 'bandwidth')}. The guide on ${guide('why-gpus-have-8-12-16-gb', 'why GPUs have 8, 12 or 16 GB')} explains where the sizes come from.</p><p>The tables show the main version of each product. Bandwidth and power are the published figures, and nothing here is a test result.</p>`],
+    ],
+    gpus: ['rtx-3090', 'rtx-3060', 'rtx-5090', 'rtx-pro-6000-blackwell'], related: ['why-gpus-have-8-12-16-gb', 'gpu-memory-for-language-models', 'gpu-memory-bandwidth'], sources: ['wiki', 'ampere', 'toms3060', 'ada', 'bw', 'bwpro', 'a100ds', 'h100', 'h200', 'dgxb200', 'rubin', 'spark', 'thor', 'orin'],
   },
 ];
 export const guideBySlug = Object.fromEntries(guides.map((g) => [g.slug, g]));
@@ -414,6 +432,7 @@ export function guidesFor(g) {
     : g.model.hbm ? ['gpu-memory-for-language-models', 'nvidia-gpus-with-nvlink', 'how-many-transistors-in-a-gpu', 'nvidia-gpu-architectures-in-order']
     : g.group === 'GeForce RTX 50' ? ['laptop-vs-desktop-rtx-50', 'nvidia-gpu-chip-names', less ? 'why-chips-have-disabled-parts' : 'gpu-tflops', memory]
     : g.group === 'GeForce RTX 40' ? ['nvidia-gpu-chip-names', less ? 'why-chips-have-disabled-parts' : 'gpu-tflops', memory, 'gpu-power-delivery']
+    : g.group === 'GeForce RTX 30' ? ['fp4-fp8-gpu-support', less ? 'why-chips-have-disabled-parts' : 'gpu-tflops', memory, g.slug === 'rtx-3090' ? 'nvidia-gpus-with-nvlink' : 'nvidia-gpus-by-vram']
     : ['gpu-memory-for-language-models', 'nvidia-gpu-chip-names', 'fp4-fp8-gpu-support', 'why-gpus-have-8-12-16-gb'];
   return slugs.map((s) => guideBySlug[s]);
 }

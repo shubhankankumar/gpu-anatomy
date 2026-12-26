@@ -6,13 +6,15 @@ import Gallery from '../../components/Gallery.astro';
 import Diagram from '../../components/Diagram.astro';
 import Hotspots from '../../components/Hotspots.astro';
 import PowerCalc from '../../components/PowerCalc.astro';
+import Checked from '../../components/Checked.astro';
+import Share from '../../components/Share.astro';
 import Source from '../../components/Source.astro';
 import photos from '../../data/photos.json';
 import { gpus, groups } from '../../data/gpus.js';
 import { title, description, summary, questions, family, facts, short } from '../../data/summary.js';
 import { relatedComparisons } from '../../data/comparisons.js';
 import { guidesFor } from '../../data/guides.js';
-import { SITE, UPDATED, PUBLISHED, changed, abs } from '../../data/site.js';
+import { SITE, PUBLISHED, changed, abs } from '../../data/site.js';
 import { sources, kinds } from '../../data/sources.js';
 export const getStaticPaths = () => gpus.map((gpu) => ({ params: { slug: gpu.slug }, props: { gpu } }));
 const { gpu } = Astro.props;
@@ -25,7 +27,7 @@ const related = [
   [gpu.group, family(gpu).map((g) => [`/gpu/${g.slug}/`, short(g)])],
   ['Guides', guidesFor(gpu).map((g) => [`/guides/${g.slug}/`, g.title])],
 ].filter(([, links]) => links.length);
-const checked = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const picture = `<a href="${url}"><img src="${abs(`/og/${gpu.slug}.jpg`)}" width="600" height="315" alt="3D model of the NVIDIA ${gpu.name}, by GPU Anatomy"></a>`;
 const jsonLd = [
   { '@type': 'TechArticle', '@id': `${url}#article`, headline: title(gpu), description: glance, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: PUBLISHED, dateModified: changed(path), image: abs(`/og/${gpu.slug}.jpg`),
     author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, isPartOf: { '@id': `${SITE}/#site` },
@@ -37,12 +39,12 @@ const jsonLd = [
   <section class="container product">
     <div class="product-head">
       <div><h1 class="display-s">{gpu.name}</h1><p class="lead">{gpu.tagline}</p></div>
-      <p class="actions"><a class="btn btn--primary" href="#model">Take it apart in 3D</a><a class="btn" href="#teardown">Read the teardown</a><a class="btn" href="#specs">See the specs</a></p>
+      <p class="actions"><a class="btn btn--primary" href="#model">Take it apart in 3D</a><a class="btn" href="#teardown">Read the teardown</a><a class="btn" href="#specs">See the specs</a><Share /></p>
     </div>
     {gpu.gallery ? <Gallery gpu={gpu} /> : <div id="model"><h2>Take it apart</h2><Viewer model={gpu.model} name={gpu.name} poster={poster} eager /><p class="photo-note">We found no openly licensed photo of this product, so the 3D model takes its place. Drag to turn it, and choose any part to learn what it does.</p></div>}
     <div class="glance">
       <h2>At a glance</h2>
-      <div><p class="lead">{glance}</p><p class="checked">Facts last checked <time datetime={UPDATED}>{checked}</time>.</p></div>
+      <div><p class="lead">{glance}</p><Checked path={path} /></div>
     </div>
   </section>
 
@@ -95,6 +97,7 @@ const jsonLd = [
     <h2>Sources</h2>
     <ul class="sources">{Object.entries(sources).filter(([k]) => used.has(k)).map(([, s]) => <li><a href={s.url}>{s.name}</a> <span>{kinds[s.kind]}</span></li>)}</ul>
     <p class="checked">For AI tools and notes: <a rel="alternate" type="text/markdown" href={`/gpu/${gpu.slug}.md`}>This page as Markdown</a></p>
+    <details class="embed"><summary>Use our 3D picture on your site</summary><p>You may show this picture if it keeps its link to this page. The code is ready to paste.</p><pre tabindex="0"><code>{picture}</code></pre></details>
   </div></section>
   <p slot="credits" data-credits>3D models drawn for this site.{gpu.slug === 'rtx-4090' && ' The circuit board image on the RTX 4090 model is adapted from the board photo, with parts painted out.'} {gpu.gallery && 'Photographs, resized, converted to AVIF and in some cases cropped: '}{gpu.gallery?.map((g) => <><a href={photos[g.img].page}>{g.label}</a> by {photos[g.img].author}, <a href={photos[g.img].licenseUrl}>{photos[g.img].license}</a>. </>)}</p>
 </Base>

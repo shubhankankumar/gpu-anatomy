@@ -20,11 +20,11 @@ export const memoryLayer = (g) => {
     lead: `${g.count} chips feed the GPU over ${g.bus} wires, and move ${n(g.bw)} GB every second.`,
     body: `<p>A DRAM bit is <strong>one capacitor and one transistor</strong>. A charged capacitor is a 1, an empty one a 0. It is tiny, which is why gigabytes fit in a chip. The price is that charge leaks away, so every cell has to be read and rewritten many times a second.</p>
 <p>The bus has ${g.channels} channels of 32 wires: ${g.channels} × 32 = ${g.bus}. Each wire carries ${g.rate} billion bits a second, so ${g.bus} × ${g.rate} ÷ 8 = <strong>${n(Math.round(g.bus * g.rate / 8))} GB/s</strong>.</p>
-${signal}${g.clam ? `<p>Each channel serves ${g.gb / g.channels} GB. That takes two chips per channel, one on each side of the board, which share the wires. It doubles the capacity but adds no speed.</p>` : ''}`,
+${signal}${g.clam ? `<p>Each channel serves ${g.gb / g.channels} GB. It comes from two chips, one on each side of the board, which share the wires. It doubles the capacity but adds no speed.</p>` : ''}`,
     facts: [
       { k: 'Channels', v: `${g.channels} × 32-bit`, kind: 'calc' }, { k: 'Capacity per channel', v: `${+(g.gb / g.channels).toFixed(1)} GB`, kind: 'calc' },
       { k: 'Memory chips', v: g.clam ? `${g.count}, on both sides` : `${g.count}`, kind: 'calc' }, { k: 'Speed per wire', v: `${g.rate} Gb/s`, src: g.src },
-      { k: 'Bandwidth', v: `${n(g.bw)} GB/s`, src: g.src }, { k: 'Signal levels', v: levels, src: { GDDR7: 'bw', GDDR6X: 'ada' }[g.type], kind: g.type === 'GDDR6' ? 'std' : undefined },
+      { k: 'Bandwidth', v: `${n(g.bw)} GB/s`, src: g.src }, { k: 'Signal levels', v: levels, src: { GDDR7: 'bw', GDDR6X: g.arch.src }[g.type], kind: g.type === 'GDDR6' ? 'std' : undefined },
       { k: 'Storage capacitors', v: `About ${(g.gb * 2 ** 30 * 8 / 1e9).toFixed(0)} billion`, kind: 'calc' },
     ],
     deeper: [
@@ -96,7 +96,7 @@ const dieLayer = (g) => {
 <p>The full ${g.chip} has <strong>${gp} graphics processing clusters</strong> holding ${c.sms} streaming multiprocessors (SMs) in pairs. Through the middle runs a shared <strong>L2 cache</strong>, and around the edge are the memory controllers and the connections to the outside.</p>
 <p>${dead ? `This product uses ${g.sms} SMs and leaves ${dead} disabled. A perfect copy of a chip is never guaranteed, and allowing a few dead blocks means many more can be sold.` : `This product uses all of them. The chip has no spare processors in reserve, so any die with a fault has to be sold as something else.`} ${g.channels * 32 < c.bus ? `It also uses only ${g.channels} of the chip’s ${c.bus / 32} memory channels.` : ''}</p>`,
     facts: [
-      { k: 'Active SMs', v: `${g.sms} of ${c.sms}`, src: g.src }, { k: 'Clusters on the full die', v: `${gp}`, src: c.src }, { k: 'Active L2', v: g.l2 === c.l2 ? `${g.l2} MB` : `${g.l2} MB of ${c.l2} MB`, src: g.src },
+      { k: 'Active SMs', v: `${g.sms} of ${c.sms}`, src: g.src }, { k: 'Clusters on the full die', v: `${gp}`, src: c.gpcSrc ?? c.src }, { k: 'Active L2', v: g.l2 === c.l2 ? `${g.l2} MB` : `${g.l2} MB of ${c.l2} MB`, src: g.l2Src ?? g.src },
       { k: 'Die area', v: `${c.area} mm²`, src: c.src }, { k: 'Transistors', v: `${c.transistors} billion`, src: c.src }, { k: 'Side length if it were square', v: `${Math.sqrt(c.area).toFixed(1)} mm`, kind: 'calc' },
     ],
     deeper: [
@@ -108,7 +108,7 @@ const dieLayer = (g) => {
 };
 
 const smLayer = (g) => {
-  const bw = g.arch.name === 'Blackwell', base = from4090('sm');
+  const bw = g.arch.name === 'Blackwell', old = g.arch.name === 'Ampere', base = from4090('sm');
   return {
     ...base,
     sm: { ...base.sm, ...(bw && { aluNote: 'FP32 or INT32' }) },
@@ -117,7 +117,11 @@ const smLayer = (g) => {
       + (bw ? `<p>Blackwell keeps the same counts as the Ada generation but doubles the integer rate, so all 128 cores can work on whole numbers at once. NVIDIA describes the design as tuned for small neural networks that run inside shaders.</p>` : ''),
     facts: [...base.facts.map((f) => (f.src ? { ...f, src: g.arch.src } : f)), { k: 'FP32 throughput', v: `${g.tf.toFixed(1)} TFLOPS`, kind: 'calc' }],
     deeper: [
-      ...base.deeper.filter((d) => !bw || !/What did Ada|What does the ray/.test(d.q)),
+      ...base.deeper.filter((d) => !(bw || old) || !/What did Ada|What does the ray/.test(d.q)),
+      ...(old ? [
+        { q: 'What does the ray tracing core do?', a: `<p>To find what a ray of light hits, you could test every triangle in the scene, but there may be millions. Instead the scene is wrapped in boxes within boxes. Miss a box and you can skip everything in it, so millions of tests become a few dozen. The RT core does those tests in fixed hardware while the CUDA cores do other work.</p><p>Ampere has the second generation of these cores. NVIDIA doubled the rate of triangle tests over the Turing generation and added a unit for objects that move while the picture is taken, which is how motion blur is drawn.</p>` },
+        { q: 'What did Ampere change in the CUDA cores?', a: `<p>In the Turing generation, half of the arithmetic units could do only whole numbers. Ampere lets that half do <strong>either</strong> whole numbers or FP32. That is why the count of CUDA cores doubled for each SM, and why FP32 figures jumped much further than game speed did: whenever a game needs whole-number work, those units are not free for FP32.</p>` },
+      ] : []),
       ...(bw ? [
         { q: 'What does the ray tracing core do?', a: `<p>To find what a ray of light hits, you could test every triangle in the scene, but there may be millions. Instead the scene is wrapped in boxes within boxes. Miss a box and you can skip everything in it, so millions of tests become a few dozen. The RT core does those tests in fixed hardware.</p><p>Blackwell adds an engine for clusters of triangles, for very detailed models, and a new shape called a <strong>linear swept sphere</strong>. A strand of hair can be described with a few of these in place of many thin triangles.</p>` },
         { q: 'What is FP4?', a: `<p>A number stored in four bits, so it can have only 16 different values. A neural network can often be converted to use such numbers with little loss of quality. Half the size of FP8 means half the memory traffic, and Blackwell’s tensor cores process it at twice the rate.</p>` },
@@ -128,15 +132,15 @@ const smLayer = (g) => {
 
 const gpcLayer = (g) => {
   const base = from4090('gpc'), tp = g.full.gpc[1];
-  return { ...base, diagram: tp === 6 ? 'gpc' : null, facts: [{ k: 'TPCs drawn per full cluster', v: `${tp}`, src: g.full.src }, { k: 'Raster engines', v: '1 per cluster', src: g.arch.src }, { k: 'ROPs', v: '16 per cluster, in two groups of 8', src: g.arch.src }] };
+  return { ...base, diagram: tp === 6 ? 'gpc' : null, facts: [{ k: 'TPCs drawn per full cluster', v: `${tp}`, ...(g.full.gpcCalc ? { kind: 'calc' } : { src: g.full.src }) }, { k: 'Raster engines', v: '1 per cluster', src: g.arch.src }, { k: 'ROPs', v: '16 per cluster, in two groups of 8', src: g.arch.src }] };
 };
 
 export function makeCard(group, src, [slug, name, chip, sms, mhz, l2, gb, type, bus, rate, bw, watts, tf, year, form, tagline, why, x = {}]) {
-  const full = chips[chip], arch = archs[full.arch], channels = bus / 32, clam = gb / channels >= 4, laptop = form === 'laptop', source = x.src ?? src, lanes = x.lanes ?? 16;
+  const full = chips[chip], arch = archs[full.arch], channels = bus / 32, clam = x.clam ?? gb / channels >= 4, laptop = form === 'laptop', source = x.src ?? src, lanes = x.lanes ?? 16;
   const off = deadMap(full.gpc, (full.sms - sms) / 2 + (full.void ?? 0)), phases = Math.max(3, Math.min(30, Math.round(watts / 22)));
   const g = { slug, name, chip, sms, mhz, l2, gb, type, bus, rate, bw, watts, tf, form, why, full, arch, channels, clam, laptop, lanes, off, phases, area: full.area, count: clam ? channels * 2 : channels, cores: sms * 128, src: source, ...x };
   g.src = source;
-  const physical = { l2MB: l2, ghz: mhz / 1000, transistors: full.transistors, area: full.area, arch: full.src };
+  const physical = { l2MB: l2, ghz: mhz / 1000, transistors: full.transistors, area: full.area, arch: full.src, ...(arch.older && { process: null, processNote: arch.older, older: true }) };
   return {
     slug, name, chip, group, year, tagline, kind: laptop ? 'Laptop GPU' : group === 'Workstations' ? 'Workstation card' : group === 'Data center' ? 'Data center card' : 'Desktop graphics card',
     cardLine: `${x.gbLabel ?? `${gb} GB`} ${type}, ${x.tgp ?? `${watts} W`}`, check: { cores: g.cores, mhz, tf, bus, rate, bw },
@@ -145,7 +149,7 @@ export function makeCard(group, src, [slug, name, chip, sms, mhz, l2, gb, type, 
     specs: [
       ['Chip', [['GPU', chip, source], ['Architecture', arch.name, arch.src], ['Process', arch.process, arch.src], ['Transistors', `${full.transistors} billion`, full.src], ['Die size', `${full.area} mm²`, full.src], ['Boost clock', `${n(mhz)} MHz`, source]]],
       ['Units', [['SMs', `${sms} of ${full.sms}`, source], ['CUDA cores', n(g.cores), source], ['RT cores', `${sms} (${arch.rt})`, source], ['Tensor cores', `${sms * 4} (${arch.tensor})`, source], ['Texture units', n(sms * 4), source]]],
-      ['Memory', [['Capacity', `${x.gbLabel ?? `${gb} GB`} ${type}`, source], ['Bus', `${bus}-bit`, source], ['Data rate', `${rate} Gbps per pin`, source], ['Bandwidth', `${n(bw)} GB/s`, source], ['L2 cache', `${l2} MB`, source]]],
+      ['Memory', [['Capacity', `${x.gbLabel ?? `${gb} GB`} ${type}`, source], ['Bus', `${bus}-bit`, source], ['Data rate', `${rate} Gbps per pin`, source], ['Bandwidth', `${n(bw)} GB/s`, source], ['L2 cache', `${l2} MB`, x.l2Src ?? source]]],
       ['Throughput and power', [['FP32', `${tf.toFixed(1)} TFLOPS`, source], [laptop ? 'GPU power' : 'Board power', x.tgp ?? `${watts} W`, source], ['Host interface', `PCI Express ${arch.pcie}${laptop ? '' : ` × ${lanes}`}`, 'wiki'], ['Released', `${year}`, 'wiki']]],
     ],
     layers: [boardLayer(g), coolerLayer(g), powerLayer(g), memoryLayer(g),

@@ -4,13 +4,15 @@ import '../../styles/guides.css';
 import { gpus } from '../../data/gpus.js';
 import { guides, guideBySlug } from '../../data/guides.js';
 import { sources, kinds } from '../../data/sources.js';
-import { SITE, NAME, UPDATED, PUBLISHED, changed, abs } from '../../data/site.js';
+import Checked from '../../components/Checked.astro';
+import Share from '../../components/Share.astro';
+import FitCalc from '../../components/FitCalc.astro';
+import { SITE, PUBLISHED, changed, abs } from '../../data/site.js';
 export const getStaticPaths = () => guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
 const { guide } = Astro.props;
 const shown = guide.gpus.slice(0, 4).map((slug) => gpus.find((g) => g.slug === slug));
 const id = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const url = abs(`/guides/${guide.slug}/`), org = { '@id': `${SITE}/#org` };
-const date = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const article = {
   '@type': 'TechArticle', '@id': `${url}#article`, headline: guide.h1, description: guide.description, url, mainEntityOfPage: url, image: abs(`/og/guide-${guide.slug}.jpg`), inLanguage: 'en',
   datePublished: PUBLISHED, dateModified: changed(`/guides/${guide.slug}/`), author: org, publisher: org, about: shown.map((g) => ({ '@type': 'Thing', name: g.name, url: abs(`/gpu/${g.slug}/`) })), citation: guide.sources.map((s) => sources[s].url),
@@ -20,9 +22,11 @@ const article = {
   <section class="container intro">
     <h1 class="display-s">{guide.h1}</h1>
     <p class="lead" set:html={guide.lead} />
-    <p class="checked">By {NAME}. Facts checked <time datetime={UPDATED}>{date}</time>.</p>
+    <Checked path={`/guides/${guide.slug}/`} by />
+    <p class="actions"><Share /></p>
   </section>
   <div class="container guide">
+    {guide.slug === 'gpu-memory-for-language-models' && <section class="group"><FitCalc /></section>}
     {guide.sections.map(([heading, body, table]) => <section class="group" id={id(heading)}>
       <h2>{heading}</h2>
       <div class="prose" set:html={body} />

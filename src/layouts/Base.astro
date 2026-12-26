@@ -7,7 +7,7 @@ const { title, description, image = '/og/home.jpg', imageAlt = title, type = 'we
 const canonical = abs(Astro.url.pathname);
 const trail = [['Home', '/'], ...crumbs];
 const graph = [
-  { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: abs('/icon-512.png'), sameAs: [REPO] },
+  { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: abs('/icon-512.png'), publishingPrinciples: abs('/about/'), sameAs: [REPO] },
   { '@type': 'WebSite', '@id': `${SITE}/#site`, name: NAME, url: `${SITE}/`, inLanguage: 'en', publisher: { '@id': `${SITE}/#org` } },
   ...(crumbs.length ? [{ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) }] : []),
   ...jsonLd,
@@ -40,6 +40,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${NAME} updates`} href="/feed.xml" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     {Astro.url.pathname === "/" && <><meta name="google-site-verification" content="V6nAAsZ9h-aH9nE-jn6gnZRQJuzXrB0CoZDg4Xios2A" /><meta name="msvalidate.01" content="45667306B1619C4D95775F252DA501C7" /></>}
     <meta name="theme-color" content="#0d386e" />
@@ -56,6 +57,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
     <footer class="foot"><div class="container">
       <p class="foot-line">Built from public documents and photographs.</p>
       <p>An independent educational project, not affiliated with NVIDIA. NVIDIA, GeForce and other names are trademarks of their owners.</p>
+      <p><a href="/about/">About and how facts are checked</a>. <a href="/updates/">What is new</a>.</p>
       <slot name="credits" />
     </div></footer>
     <script>

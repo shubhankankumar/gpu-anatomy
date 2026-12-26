@@ -12,7 +12,7 @@ const thumb = (g) => (photo(g) ? `/photos/${g.gallery[0].img}-t.avif` : `/models
 const jsonLd = [{ '@type': 'CollectionPage', '@id': `${SITE}/#catalog-page`, name: 'NVIDIA GPU specs and 3D teardowns', url: `${SITE}/`, isPartOf: { '@id': `${SITE}/#site` },
   mainEntity: { '@type': 'ItemList', name: 'NVIDIA GPUs', numberOfItems: gpus.length, itemListElement: gpus.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: `NVIDIA ${g.name}`, url: abs(`/gpu/${g.slug}/`) })) } }];
 // Chosen by hand from what people search for.
-const popular = ['rtx-5090-vs-rtx-5080', 'rtx-5090-vs-rtx-4090', 'rtx-5070-ti-vs-rtx-5080', 'rtx-5070-ti-vs-rtx-5070', 'rtx-5090-laptop-vs-rtx-5090', 'h100-vs-h200'].flatMap((slug) => comparisons.find((c) => c.slug === slug) ?? []);
+const popular = ['rtx-5090-vs-rtx-5080', 'rtx-5090-vs-rtx-4090', 'rtx-5070-ti-vs-rtx-5080', 'rtx-5070-ti-vs-rtx-5070', 'rtx-4060-vs-rtx-3060', 'rtx-5090-laptop-vs-rtx-5090', 'h100-vs-a100'].flatMap((slug) => comparisons.find((c) => c.slug === slug) ?? []);
 const authors = [...new Map(gpus.filter(photo).map((g) => photos[g.gallery[0].img]).map((p) => [p.author + p.license, p])).values()];
 ---
 <Base title="NVIDIA GPU list: specs and 3D teardowns | GPU Anatomy" description={`Specs, photos and 3D teardowns of ${gpus.length} NVIDIA GPUs, from GeForce RTX cards to the H100 and Rubin, with a source for every figure.`} jsonLd={jsonLd}>

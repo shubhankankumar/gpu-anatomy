@@ -71,6 +71,7 @@ const difference = (x, y, key, isText) => {
 export const families = [
   ['Laptop against desktop', 'laptops', 'A laptop GPU can share a name with a desktop card and hold a different chip.'],
   ['RTX 50 against RTX 40', 'new-or-old', 'Is the new generation a different chip, or the same amount of silicon with faster memory?'],
+  ['RTX 30 against newer cards', 'rtx-30', 'What an owner of an RTX 30 card gains, and what the newer card gives up.'],
   ['Within the RTX 50 series', 'rtx-50', 'Which cards share a chip, and what is switched off in the cheaper one.'],
   ['Within the RTX 40 series', 'rtx-40', 'What a SUPER or Ti version adds, and what stays the same.'],
   ['Workstations', 'workstations', 'What a professional card adds to the gaming card built on the same silicon.'],
@@ -578,7 +579,115 @@ const pairs = {
         ['Can the RTX PRO 6000 replace an RTX 6000 Ada in the same computer?', `Not without checking. The standard card draws up to ${a.power}, twice as much, and its fans blow air through the card. The older card is a blower that pushes heat out of the back. The Max-Q version has the same 300 W limit as the older card.`],
       ] })],
   ],
+  'rtx-30': [
+    ['rtx-4060', 'rtx-3060', ({ a, b, up, down, upB, times }) => ({
+      description: `RTX 4060 vs RTX 3060: ${up('fp32')} more peak FP32 for ${down('power')} less power, but ${a.mem} of memory against ${b.mem}. Which one to keep.`,
+      verdict: `The RTX 4060 is the more efficient card, and the RTX 3060 holds more. The newer card has a ${up('fp32')} higher peak FP32 rate with ${down('power')} less power. The older one has ${b.mem} of memory against ${a.mem} and ${upB('bw')} more bandwidth. For games that fit in 8 GB, choose the RTX 4060. For local AI models, the extra memory of the RTX 3060 counts for more.`,
+      differs: [
+        `The RTX 4060 has fewer CUDA cores, ${a.cores} against ${b.cores}. It makes up for that with clock speed: ${a.clock} against ${b.clock}. The smaller transistors of the newer process allow it. Its ${a.chip} die is ${a.area}, against ${b.area} for ${b.chip}, and still has more transistors.`,
+        `The memory bus shrank from ${b.bus} to ${a.bus}, and the bandwidth from ${b.bw} to ${a.bw}. In return the RTX 4060 has ${a.l2} of L2 cache, ${times('l2')} the ${b.l2} of the RTX 3060. When data is in the cache, the narrow bus does not matter. When it is not, it does.`,
+        `At their limits, the RTX 4060 is rated for ${a.perWatt} of FP32 per watt and the RTX 3060 for ${b.perWatt}. The newer card also has Ada’s third generation of ray tracing cores, and NVIDIA offers DLSS frame generation from the RTX 40 series on.`,
+      ],
+      suits: [`People buying a card for games at 1080p, or with a small power supply. It needs only ${a.power}.`, `People who already own one, and people who need ${b.mem} for AI models or large textures. Look for the ${b.mem} version: a later one has 8 GB and a narrower bus.`],
+      qa: [
+        ['Is it worth upgrading from an RTX 3060 to an RTX 4060?', `On paper it is a small step. You gain ${up('fp32')} in peak arithmetic and lose ${b.num('mem') - a.num('mem')} GB of memory. An RTX 4060 Ti or RTX 5060 Ti with 16 GB avoids the loss.`],
+        [`Why does the older card have more memory?`, `Because of the bus. Memory comes in one chip for each 32 bits. The RTX 3060 has six channels with 2 GB each, which makes ${b.mem}. The RTX 4060 has four, which makes ${a.mem}.`],
+        ['Which is better for running AI models at home?', `The RTX 3060, if the model needs more than ${a.mem}. A model that does not fit runs far slower or not at all. For a model that fits in both, the RTX 3060 also reads its memory ${upB('bw')} faster.`],
+      ] })],
+    ['rtx-5060', 'rtx-3060', ({ a, b, up, down, times }) => ({
+      description: `RTX 5060 vs RTX 3060: ${up('fp32')} more peak FP32 and ${up('bw')} more bandwidth, with ${a.mem} of memory against ${b.mem}. Two generations compared.`,
+      verdict: `The RTX 5060 is the faster design in every figure except capacity. It has ${up('fp32')} more peak FP32, ${up('bw')} more bandwidth and a lower power limit, ${a.power} against ${b.power}. But it has ${a.mem} of memory, and the RTX 3060 has ${b.mem}. If you often fill more than ${a.mem}, the upgrade can disappoint.`,
+      differs: [
+        `The core counts are close, ${a.cores} against ${b.cores}. The clock is not: ${a.clock} against ${b.clock}. Two generations of smaller transistors went into speed and cache, not into more cores.`,
+        `The RTX 5060 has a narrower bus, ${a.bus} against ${b.bus}, and still moves more data. Its GDDR7 carries ${a.rate}, and the GDDR6 of the RTX 3060 carries ${b.rate}. That gives ${a.bw} against ${b.bw}.`,
+        `The cache grew from ${b.l2} to ${a.l2}. The newer card also has tensor cores that work in FP4 and FP8. The RTX 3060 has neither format, so small AI models gain more than the FP32 figure suggests, as long as they fit.`,
+      ],
+      suits: [`People who play at 1080p and want DLSS frame generation and lower power.`, `People who own the ${b.mem} card and use the whole of it.`],
+      qa: [
+        ['Is the RTX 5060 a good upgrade from an RTX 3060?', `For speed, yes: the peak FP32 rate is ${times('fp32')} as high. For memory, no. The RTX 5060 Ti with 16 GB is the step that gains in both.`],
+        ['Does the RTX 5060 need a new motherboard?', `No. It uses ${a.val.pcie.split(' × ')[1]} lanes of PCI Express Gen 5 and also works in older slots, at the speed of the slot. The RTX 3060 has 16 lanes, so on an old Gen 3 board it has the wider link.`],
+      ] })],
+    ['rtx-4070', 'rtx-3080', ({ a, b, down, up, upB }) => ({
+      description: `RTX 4070 vs RTX 3080: almost the same peak FP32, for ${down('power')} less power. ${a.mem} against ${b.mem}, and the older card has ${upB('bw')} more bandwidth.`,
+      verdict: `The RTX 4070 matches the RTX 3080 in peak arithmetic, ${a.fp32} against ${b.fp32}, and needs ${a.power} where the older card needs ${b.power}. It has a little more memory, ${a.mem} against ${b.mem}. This is an upgrade in heat, noise and features, not in raw speed. An RTX 3080 owner has little reason to pay for it.`,
+      differs: [
+        `The two reach the same figure in opposite ways. The RTX 3080 has ${b.cores} CUDA cores at ${b.clock}. The RTX 4070 has ${a.cores} at ${a.clock}, on a die less than half the size: ${a.area} against ${b.area}.`,
+        `The older card has the wider bus, ${b.bus} against ${a.bus}, and moves ${b.bw} against ${a.bw}. The RTX 4070 answers with ${a.l2} of L2 cache, where the RTX 3080 has ${b.l2}.`,
+        `For each watt at the limit, the RTX 4070 is rated for ${a.perWatt} of FP32 and the RTX 3080 for ${b.perWatt}. It also adds AV1 video encoding and DLSS frame generation, which NVIDIA does not offer on the RTX 30 series.`,
+      ],
+      suits: [`People buying today, above all for a small or quiet computer.`, `People who already own one. It is still level in peak FP32 and ahead in bandwidth.`],
+      qa: [
+        ['Should I replace an RTX 3080 with an RTX 4070?', `Only for the lower power, the newer features or the extra ${a.num('mem') - b.num('mem')} GB. For more speed, look at least one step higher, such as the RTX 5070 Ti.`],
+        ['Which one is better at high resolutions?', `The figures point both ways. The RTX 3080 has ${upB('bw')} more bandwidth, which helps when data misses the cache. The RTX 4070 has more memory. We have not measured either card, so check tests of the games you play.`],
+      ] })],
+    ['rtx-4090', 'rtx-3090', ({ a, b, up, times, same }) => ({
+      description: `RTX 4090 vs RTX 3090: ${times('fp32')} the peak FP32 and ${up('cores')} more CUDA cores, but the same ${same('mem')} and only ${up('bw')} more bandwidth.`,
+      verdict: `The RTX 4090 computes much faster, and it holds exactly as much. It has ${times('fp32')} the peak FP32 rate of the RTX 3090 and ${up('cores')} more CUDA cores. Both have ${same('mem')} of ${same('type')}, and bandwidth rises by only ${up('bw')}. For running language models at home, that makes the RTX 3090 closer than its age suggests.`,
+      differs: [
+        `The gain comes from a better process. The RTX 4090 die is slightly smaller, ${a.area} against ${b.area}, but it has ${times('transistors')} the transistors. They went into more cores, a clock of ${a.clock} against ${b.clock}, and ${a.l2} of L2 cache against ${b.l2}.`,
+        `The memory is almost the same. Both have a ${same('bus')} bus, at ${a.rate} and ${b.rate}. The RTX 3090 needs 24 chips on both sides of the board to reach ${same('mem')}. The RTX 4090 uses 12 larger ones, all on the front.`,
+        `The power limit went from ${b.power} to ${a.power}. For each watt, the newer card is rated for ${a.perWatt} of FP32, against ${b.perWatt}. It also has FP8 in its tensor cores. In exchange, it lost NVLink, which can join two RTX 3090 cards.`,
+      ],
+      suits: [`People who want the speed for rendering, high resolutions or AI work that is limited by arithmetic.`, `People who want ${same('mem')} and do not need the newest cores, or who want two cards joined by NVLink. Half of its memory chips are on the back, so check the cooling of a used card.`],
+      qa: [
+        ['Is the RTX 3090 still good for AI?', `For models that fit in ${same('mem')}, yes. Writing text one word-piece at a time is limited by bandwidth, and the RTX 4090 has only ${up('bw')} more. For training and for making images, arithmetic matters more, and the RTX 4090 is far ahead.`],
+        ['Do two RTX 3090 cards add up to one larger memory?', `Not by themselves. Software has to split the model over the two cards. NVLink makes the exchange between them faster, and many AI programs can also do it over PCI Express.`],
+      ] })],
+    ['rtx-3090', 'rtx-3080', ({ a, b, up, times, same }) => ({
+      description: `RTX 3090 vs RTX 3080: the same ${same('chip')} chip and ${up('cores')} more CUDA cores, but ${times('mem')} the memory. When 24 GB is worth it.`,
+      verdict: `The RTX 3090 is an RTX 3080 with more memory and a little more of everything else. Both use the ${same('chip')} chip. The RTX 3090 has ${up('cores')} more CUDA cores, ${up('bw')} more bandwidth and ${a.mem} against ${b.mem}. For games the cards are close. For AI models and large 3D scenes, the memory decides.`,
+      differs: [
+        `One chip, two cuts. The RTX 3090 runs ${a.active} of ${a.allSms} processors and the RTX 3080 runs ${b.active}. The peak FP32 rates are ${a.fp32} and ${b.fp32}, a difference of ${up('fp32')}.`,
+        `The RTX 3090 uses all twelve memory channels, and the RTX 3080 uses ten. The larger card also puts two chips on each channel, one on either side of the board. That is how it reaches ${times('mem')} the capacity with a bus that is only a little wider.`,
+        `The power limits are near each other, ${a.power} and ${b.power}. The sizes are not: the Founders Edition of the RTX 3090 is three slots thick, and that of the RTX 3080 is two.`,
+      ],
+      suits: [`People who need more than ${b.mem}: local AI models, video work and large 3D scenes. It is also the one with NVLink.`, `People who mainly play games and can work within ${b.mem}.`],
+      qa: [
+        ['Is the RTX 3090 much faster than the RTX 3080 in games?', `The hardware gap is small, ${up('fp32')} in peak FP32 and ${up('bw')} in bandwidth. The difference is larger only when a game needs more than ${b.mem}.`],
+        ['Was there an RTX 3080 with 12 GB?', `Yes, from January 2022. It has 8,960 cores and a 384-bit bus, which puts it between these two cards. This page compares the original with ${b.mem}.`],
+      ] })],
+    ['rtx-3080', 'rtx-3070', ({ a, b, up }) => ({
+      description: `RTX 3080 vs RTX 3070: a larger chip with ${up('cores')} more CUDA cores and ${up('bw')} more bandwidth, for ${up('power')} more power. Specs compared.`,
+      verdict: `The RTX 3080 is a clear step above the RTX 3070, because it uses a larger chip. It has ${up('cores')} more CUDA cores and ${up('bw')} more memory bandwidth, with ${a.mem} against ${b.mem}. It costs ${up('power')} more power: ${a.power} against ${b.power}. The RTX 3070 is the easier card to cool and to fit.`,
+      differs: [
+        `The RTX 3080 uses ${a.chip}, a ${a.area} die that it shares with the RTX 3090. The RTX 3070 uses ${b.chip}, which is ${b.area} and has ${b.allSms} processors at most. The larger chip is heavily cut, with ${a.off} processors off, and still has far more of them.`,
+        `The memory is a different type. GDDR6X on the RTX 3080 carries ${a.rate} on a ${a.bus} bus. GDDR6 on the RTX 3070 carries ${b.rate} on ${b.bus}. The result is ${a.bw} against ${b.bw}.`,
+        `Peak FP32 rises by ${up('fp32')}, about in step with power. At the limit, one is rated for ${a.perWatt} per watt and the other for ${b.perWatt}.`,
+      ],
+      suits: [`People with a high-resolution screen, or work that waits for memory.`, `People with a smaller case or power supply. It draws ${b.power}.`],
+      qa: [
+        ['Is 8 GB on the RTX 3070 a problem?', `It can be. Neither card has much: ${b.mem} and ${a.mem}. A game or model that needs more has to move data over PCI Express, which is far slower. If memory is your main concern, the RTX 3060 has 12 GB.`],
+        ['Do the RTX 3080 and RTX 3070 use the same chip?', `No. They use ${a.chip} and ${b.chip}. The RTX 3080 shares its chip with the RTX 3090.`],
+      ] })],
+    ['rtx-3070', 'rtx-3060', ({ a, b, up, upB }) => ({
+      description: `RTX 3070 vs RTX 3060: ${up('fp32')} more peak FP32 on the RTX 3070, ${upB('mem')} more memory on the RTX 3060. Which matters for you.`,
+      verdict: `The RTX 3070 is much the faster card, and the RTX 3060 has more memory. The RTX 3070 has ${up('cores')} more CUDA cores and ${up('bw')} more bandwidth. The RTX 3060 has ${b.mem} against ${a.mem}. Take the RTX 3070 for games and the RTX 3060 for AI models that need the room.`,
+      differs: [
+        `They use different chips. ${a.chip} is ${a.area} with ${a.transistors} transistors, and ${b.chip} is ${b.area} with ${b.transistors}. Both cards leave only one pair of processors off.`,
+        `The odd capacities come from the bus. The RTX 3070 has eight channels with 1 GB each. The RTX 3060 has six with 2 GB each. So the smaller card holds more and reads it more slowly: ${b.bw} against ${a.bw}.`,
+        `Power differs less than speed, ${a.power} against ${b.power}. At their limits the RTX 3070 is rated for ${a.perWatt} of FP32 per watt and the RTX 3060 for ${b.perWatt}.`,
+      ],
+      suits: [`People who play games that fit in ${a.mem}.`, `People who try AI models at home, or keep a card for a long time and worry about memory first.`],
+      qa: [
+        ['Which is better for local AI, the RTX 3070 or the RTX 3060?', `The RTX 3060, when the model needs between ${a.mem} and ${b.mem}. If it fits in ${a.mem}, the RTX 3070 is faster in both arithmetic and bandwidth.`],
+        ['Are all RTX 3060 cards the same?', `No. A later version has 8 GB on a 128-bit bus and is slower. This page describes the original with ${b.mem}.`],
+      ] })],
+  ],
   'data-center': [
+    ['h100', 'a100', ({ a, b, up, down, times, same }) => ({
+      description: `H100 vs A100: ${times('fp32')} the FP32 rate, ${up('bw')} more memory bandwidth, and FP8, for up to 700 W against ${b.power}. Same ${b.num('mem')} GB of memory.`,
+      verdict: `The H100 is the faster GPU by a wide margin. The 80 GB A100 matches it only in capacity. The H100 has ${times('fp32')} the FP32 rate and ${times('fp16s')} the FP16 tensor rate, and it adds FP8. Its memory is ${up('bw')} faster. It may use 700 W as a module, against ${b.power}.`,
+      differs: [
+        `The dies are about the same size, ${a.area} and ${b.area}. The H100 is made on a finer process and has ${a.transistors} transistors against ${b.transistors}. It has ${a.active} active processors against ${b.active}, and each has 128 CUDA cores where the A100 has 64.`,
+        `Number formats matter most for AI. The A100 stops at FP16 and INT8. The H100 adds FP8, a one-byte format that doubles the rate of FP16 and is accurate enough for much training. Compare figures of the same kind: with sparsity, FP16 is ${a.fp16s} against ${b.fp16s}.`,
+        `Both hold ${b.num('mem')} GB, so they can load the same model on one GPU. The H100 reads it in ${a.readMs} and the A100 in ${b.readMs}. Links between GPUs also grew, from ${b.nvlink} to ${a.nvlink}, and PCI Express went from Gen 4 to Gen 5.`,
+      ],
+      suits: [`Training large models, and serving them where speed or the cost of power decides.`, `Research, smaller models and jobs that fit in 80 GB, when the hourly price is much lower. Check that you get 80 GB, because a 40 GB version is also in use.`],
+      qa: [
+        ['How much faster is the H100 than the A100?', `In peak figures, ${times('fp32')} in FP32 and ${times('fp16s')} in FP16 tensor work. The much larger claims from its launch were NVIDIA’s projections for whole clusters with newer networking, not for one GPU against another.`],
+        ['Can an A100 be replaced by an H100 in the same server?', `Not as a module. The A100 uses the SXM4 form and the H100 uses SXM5, with more power and more links. The PCIe cards fit ordinary slots, but the server still has to supply the power and the airflow.`],
+        ['Can both be split into smaller GPUs?', `Yes. The A100 introduced Multi-Instance GPU, with up to 7 instances. The H100 offers 7 as well. With 80 GB, each instance has 10 GB on either one.`],
+      ] })],
     ['h100', 'rtx-4090', ({ a, b, up, down, times }) => ({
       description: `H100 vs RTX 4090: nearly the same number of CUDA cores, but ${times('mem')} the memory and ${times('bw')} the bandwidth. Why the H100 is the AI chip.`,
       note: 'These figures are for the H100 SXM5 module, not the PCIe card.',

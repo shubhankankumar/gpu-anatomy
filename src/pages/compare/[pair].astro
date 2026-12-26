@@ -3,14 +3,15 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/compare.css';
 import { comparisons, nearby } from '../../data/comparisons.js';
 import { sources, kinds } from '../../data/sources.js';
-import { SITE, NAME, UPDATED, PUBLISHED, changed, abs } from '../../data/site.js';
+import Checked from '../../components/Checked.astro';
+import Share from '../../components/Share.astro';
+import { SITE, PUBLISHED, changed, abs } from '../../data/site.js';
 export const getStaticPaths = () => comparisons.map((c) => ({ params: { pair: c.slug }, props: { c } }));
 const { c } = Astro.props;
 const { a, b } = c;
 const long = `${c.name}: specs and chips compared`;
 const title = long.length > 60 ? `${c.name}: specs compared` : long;
 const rows = c.specs.flatMap(([, r]) => r);
-const checked = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const jsonLd = [{
   '@type': 'Article', headline: c.name, description: c.description, url: abs(c.href), mainEntityOfPage: abs(c.href), image: abs(`/og/compare-${c.slug}.jpg`), inLanguage: 'en', datePublished: PUBLISHED, dateModified: changed(c.href),
   author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, about: [a, b].map((g) => ({ '@type': 'Thing', name: `NVIDIA ${g.fullName}`, url: abs(g.href) })),
@@ -20,7 +21,8 @@ const jsonLd = [{
   <section class="container intro">
     <h1 class="display-s">{c.name}</h1>
     <p class="lead verdict">{c.verdict}</p>
-    <p class="checked">By {NAME}. Facts checked <time datetime={UPDATED}>{checked}</time>.</p>
+    <Checked path={c.href} by />
+    <p class="actions"><Share /></p>
   </section>
   <div class="container pair">
     {[a, b].map((g) => <a class="entry" href={g.href}>

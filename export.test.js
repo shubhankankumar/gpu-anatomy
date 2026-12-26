@@ -72,3 +72,16 @@ test('llms.txt and llms-full.txt have no gaps in their text', async () => {
     assert.ok(!/undefined|\bNaN\b|\bnull\b|\[\]\(/.test(text), file);
   }
 });
+
+test('the README table is up to date: npm run readme', async () => {
+  const { readFileSync } = await import('node:fs'), { readmeTable } = await import('./src/data/export.js');
+  assert.ok(readFileSync('README.md', 'utf8').replaceAll('\r', '').includes(readmeTable()));
+});
+
+test('updates are newest first, and the feed is escaped and complete', async () => {
+  const { UPDATES } = await import('./src/data/site.js'), { GET } = await import('./src/pages/feed.xml.js'), xml = await GET().text();
+  assert.deepEqual(UPDATES.map((u) => u.date), UPDATES.map((u) => u.date).sort().reverse());
+  assert.equal(new Set(UPDATES.map((u) => u.id)).size, UPDATES.length);
+  assert.equal(xml.match(/<item>/g).length, UPDATES.length);
+  assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;)|Invalid Date|undefined/);
+});

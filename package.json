@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "test": "node --test",
     "og": "node scripts/og-images.mjs",
+    "readme": "node scripts/readme.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {

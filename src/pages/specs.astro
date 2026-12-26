@@ -8,7 +8,7 @@ import { SITE, UPDATED, abs } from '../data/site.js';
 const hidden = ['slug', 'name', 'url', 'memory_note', 'notes', 'sources'];
 const columns = fields.filter(([k]) => !hidden.includes(k));
 const rack = records.find((r) => r.slug === 'gb200-nvl72');
-const single = records.filter((r) => r !== rack), desktop = records.filter((r) => ['GeForce RTX 50', 'GeForce RTX 40'].includes(r.family));
+const single = records.filter((r) => r !== rack), desktop = records.filter((r) => ['GeForce RTX 50', 'GeForce RTX 40', 'GeForce RTX 30'].includes(r.family));
 // The highest value of one field, with every product that shares it.
 const top = (list, key) => { const max = Math.max(...list.map((r) => r[key])); return { max: num(max), by: list.filter((r) => r[key] === max) }; };
 const facts = [['memory_gb', 'Most memory', 'GB'], ['transistors_billion', 'Most transistors', 'billion'], ['power_w', 'Highest rated power', 'W']].map(([key, title, unit]) => ({ title, unit, all: top(single, key), card: top(desktop, key) }));
