@@ -1,0 +1,34 @@
+/* Comparison pages. Everything else comes from main.css. */
+.verdict { max-width: 62ch; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.pair h2 { font-size: var(--text-lg); }
+.pair-text { padding-top: var(--section-gap-s); }
+.pair-text > * + * { margin-top: var(--space-lg); }
+.suits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.suits p, .questions h3 + p { margin-top: var(--space-xs); }
+.questions { padding-bottom: 0; }
+#specs { margin-top: var(--section-gap-s); }
+#specs h2 { margin-bottom: var(--space-md); }
+.versus { margin-top: var(--space-lg); table-layout: fixed; }
+.versus th { width: 25%; }
+.versus thead th { font-weight: 500; color: var(--color-ink); border-top: 0; }
+.versus td:last-child { width: auto; text-align: left; }
+.versus-group th { padding-top: var(--space-xl); font: 600 var(--text-title)/1.2 var(--font-display); color: var(--color-ink); border-top: 0; }
+.notes { margin-top: var(--space-xl); display: grid; gap: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.versus-list { padding: 0; list-style: none; }
+.versus-list li { border-top: 1px solid var(--color-rule-2); }
+.versus-list a { display: block; padding: var(--space-sm) 0; }
+.pair-text:last-child { padding-bottom: var(--section-gap-s); }
+.versus-catalog .entry-photo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 40rem) {
+  .suits { grid-template-columns: minmax(0, 1fr); }
+  .pair { gap: var(--space-sm); }
+  .pair .entry-text { padding: var(--space-sm); }
+  /* The row name goes above its three figures. */
+  .versus tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-sm); padding-block: var(--space-xs); border-top: 1px solid var(--color-rule-2); }
+  .versus :is(th, td), .versus td:last-child { width: auto; padding: var(--space-3xs) 0; border: 0; }
+  .versus tbody th { grid-column: 1 / -1; font-size: var(--text-sm); }
+  .versus thead th:first-child { display: none; }
+  .versus .versus-group { border: 0; }
+  .versus .versus-group th { padding-top: var(--space-lg); font-size: var(--text-title); }
+}

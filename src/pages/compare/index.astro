@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/compare.css';
+import { comparisons, families } from '../../data/comparisons.js';
+import { SITE, abs } from '../../data/site.js';
+const jsonLd = [{
+  '@type': 'CollectionPage', name: 'NVIDIA GPU comparisons', url: abs('/compare/'), isPartOf: { '@id': `${SITE}/#site` },
+  mainEntity: { '@type': 'ItemList', numberOfItems: comparisons.length, itemListElement: comparisons.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: abs(c.href) })) },
+}];
+---
+<Base title="NVIDIA GPU comparisons: chips and specs side by side" description="NVIDIA GPUs compared two at a time: which chip is inside, what is switched off, and what memory and power really change." image="/og/compare.jpg" crumbs={[['Compare', '/compare/']]} jsonLd={jsonLd}>
+  <section class="container intro">
+    <h1>NVIDIA GPUs, two at a time</h1>
+    <p class="lead">Names can mislead, so each page starts with the chip inside. You get a direct answer, the reasons for it, and the specifications side by side.</p>
+  </section>
+  <div class="container">
+    <nav class="jump" aria-label="Comparison families">{families.map(([name, id]) => <a href={`#${id}`}>{name}</a>)}</nav>
+    {families.map(([name, id, text], n) => <section class="group" id={id}>
+      <h2>{name}</h2><p>{text}</p>
+      <div class="catalog versus-catalog">
+        {comparisons.filter((c) => c.family === id).map((c) => <a class="entry" href={c.href}>
+          <div class="entry-photo">{[c.a, c.b].map((g) => <img src={`/models/${g.slug}-t.avif`} width="600" height="375" alt="" loading={n ? 'lazy' : undefined} />)}</div>
+          <div class="entry-text"><h3>{c.name}</h3><p>{c.description.replace(/^[^:]+: (.)/, (_, x) => x.toUpperCase())}</p></div>
+        </a>)}
+      </div>
+    </section>)}
+  </div>
+  <p slot="credits" data-credits>3D models drawn for this site.</p>
+</Base>

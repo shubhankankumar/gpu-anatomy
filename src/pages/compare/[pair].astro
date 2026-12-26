@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/compare.css';
+import { comparisons, nearby } from '../../data/comparisons.js';
+import { sources, kinds } from '../../data/sources.js';
+import { SITE, UPDATED, abs } from '../../data/site.js';
+export const getStaticPaths = () => comparisons.map((c) => ({ params: { pair: c.slug }, props: { c } }));
+const { c } = Astro.props;
+const { a, b } = c;
+const long = `${c.name}: specs and chips compared`;
+const title = long.length > 60 ? `${c.name}: specs compared` : long;
+const rows = c.specs.flatMap(([, r]) => r);
+const jsonLd = [{
+  '@type': 'Article', headline: c.name, description: c.description, url: abs(c.href), mainEntityOfPage: abs(c.href), image: abs('/og/compare.jpg'), inLanguage: 'en', dateModified: UPDATED,
+  author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, about: [a, b].map((g) => ({ '@type': 'Thing', name: `NVIDIA ${g.fullName}`, url: abs(g.href) })),
+}];
+---
+<Base title={title} description={c.description} image="/og/compare.jpg" type="article" crumbs={[['Compare', '/compare/'], [c.name, c.href]]} jsonLd={jsonLd}>
+  <section class="container intro">
+    <h1 class="display-s">{c.name}</h1>
+    <p class="lead verdict">{c.verdict}</p>
+  </section>
+  <div class="container pair">
+    {[a, b].map((g) => <a class="entry" href={g.href}>
+      <div class="entry-photo"><img src={`/models/${g.slug}.avif`} width="960" height="600" alt={`3D model of the ${g.fullName}`} /></div>
+      <div class="entry-text"><h2>{g.name}</h2><p>See the full teardown</p></div>
+    </a>)}
+  </div>
+  <section class="container pair-text">
+    <h2>What actually differs</h2>
+    <div class="prose">{c.differs.map((p) => <p>{p}</p>)}</div>
+  </section>
+  <section class="container pair-text">
+    <h2>Which one suits you</h2>
+    <div class="suits">{[a, b].map((g, i) => <div><h3>{g.name}</h3><p>{c.suits[i]}</p></div>)}</div>
+  </section>
+
+  <section id="specs" class="band"><div class="container">
+    <h2>Side by side</h2>
+    <p>The last column is the {a.name} measured against the {b.name}. {c.note}</p>
+    <table class="versus">
+      <thead><tr><th scope="col">Specification</th><th scope="col">{a.name}</th><th scope="col">{b.name}</th><th scope="col">Difference</th></tr></thead>
+      {c.specs.map(([group, list]) => <tbody>
+        <tr class="versus-group"><th scope="rowgroup" colspan="4">{group}</th></tr>
+        {list.map((r) => <tr><th scope="row">{r.label}</th><td>{r.a}</td><td>{r.b}</td><td>{r.diff}</td></tr>)}
+      </tbody>)}
+    </table>
+    <div class="notes">
+      {rows.some((r) => r.key === 'fp32') && <p>FP32 is peak arithmetic, worked out from cores and clock speed. It is not a measure of frame rate, least of all between two generations.</p>}
+      {rows.some((r) => r.key === 'power' && / to /.test(r.a + r.b)) && <p>Where power is a range, the difference uses the highest setting.</p>}
+      <p>Rows that only one of the two pages lists are left out. Sources: {[...c.used].filter((k) => sources[k]).map((k, i) => <>{i > 0 && ', '}<a href={sources[k].url}>{sources[k].name}</a> ({kinds[sources[k].kind].toLowerCase()})</>)}. The product pages give the source of each figure.</p>
+    </div>
+  </div></section>
+
+  <section class="container pair-text questions">
+    <h2>Questions</h2>
+    {c.qa.map(([q, text]) => <div><h3>{q}</h3><p>{text}</p></div>)}
+  </section>
+  <section class="container pair-text">
+    <h2>Related comparisons</h2>
+    <ul class="versus-list">{nearby(c).map((x) => <li><a href={x.href}>{x.name}</a></li>)}</ul>
+    <p><a href="/compare/">See all comparisons</a></p>
+  </section>
+  <p slot="credits" data-credits>3D models drawn for this site. They show typical layouts, not scans.</p>
+</Base>
