@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/specs.css';
+import { records, fields, dataset, num, LICENSE } from '../data/export.js';
+import { cards } from '../data/cards.js';
+import { sources } from '../data/sources.js';
+import { SITE, UPDATED, abs } from '../data/site.js';
+const hidden = ['slug', 'name', 'url', 'memory_note', 'notes', 'sources'];
+const columns = fields.filter(([k]) => !hidden.includes(k));
+const rack = records.find((r) => r.slug === 'gb200-nvl72');
+const single = records.filter((r) => r !== rack), desktop = records.filter((r) => ['GeForce RTX 50', 'GeForce RTX 40'].includes(r.family));
+// The highest value of one field, with every product that shares it.
+const top = (list, key) => { const max = Math.max(...list.map((r) => r[key])); return { max: num(max), by: list.filter((r) => r[key] === max) }; };
+const facts = [['memory_gb', 'Most memory', 'GB'], ['transistors_billion', 'Most transistors', 'billion'], ['power_w', 'Highest rated power', 'W']].map(([key, title, unit]) => ({ title, unit, all: top(single, key), card: top(desktop, key) }));
+const [memory, transistors, power] = facts;
+const names = (list) => list.map((r) => `NVIDIA ${r.name}`).join(' and ');
+const day = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const jsonLd = [{
+  '@type': 'Dataset', '@id': `${abs('/specs/')}#dataset`, ...dataset, url: abs('/specs/'), license: LICENSE, creator: { '@id': `${SITE}/#org` }, dateModified: UPDATED, inLanguage: 'en', isAccessibleForFree: true,
+  keywords: ['NVIDIA', 'GPU specifications', 'CUDA cores', 'GPU memory', 'memory bandwidth', 'transistor count', 'die size'],
+  isBasedOn: [...new Set(records.flatMap((r) => r.sources.map((s) => s.url)))],
+  variableMeasured: columns.filter(([k]) => typeof single[0][k] === 'number').map(([, name, unitText, description]) => ({ '@type': 'PropertyValue', name, ...(unitText && { unitText }), description })),
+  distribution: [['CSV', 'text/csv', '/gpus.csv'], ['JSON', 'application/json', '/gpus.json']].map(([name, encodingFormat, path]) => ({ '@type': 'DataDownload', name, encodingFormat, contentUrl: abs(path) })),
+}];
+---
+<Base title={`NVIDIA GPU specs table: ${records.length} GPUs side by side`} description={`Memory, CUDA cores, bandwidth, power, transistors and die size for ${records.length} NVIDIA GPUs in one table. Free CSV and JSON downloads.`} image="/og/specs.jpg" imageAlt="NVIDIA GPU specs table" crumbs={[['All specs', '/specs/']]} jsonLd={jsonLd}>
+  <section class="container intro specs-intro">
+    <h1>NVIDIA GPU specs table</h1>
+    <p class="lead">The {names(transistors.all.by)} has the most transistors here, {transistors.all.max} billion. The most memory on one GPU is {memory.all.max} GB, on the {names(memory.all.by)}. The highest rated power in the table for one GPU is {power.all.max} W, for the {names(power.all.by)}.</p>
+    <table class="facts top-facts"><caption>The highest figures</caption>
+      <thead><tr><th scope="col">Figure</th><th scope="col">Any single GPU</th><th scope="col">GeForce desktop cards</th></tr></thead>
+      <tbody>{facts.map((f) => <tr><th scope="row">{f.title}</th>{[f.all, f.card].map((t) => <td>{t.max} {f.unit}, {t.by.map((r) => r.name).join(' and ')}</td>)}</tr>)}</tbody>
+    </table>
+    <p>The {rack.name} is left out of this comparison because it is a rack of 72 GPUs. Together they have {num(rack.memory_gb)} GB of memory.</p>
+    <p class="actions"><a class="btn btn--primary" href="/gpus.csv" download>Download CSV</a><a class="btn" href="/gpus.json" download>Download JSON</a></p>
+  </section>
+
+  <section class="container spec-section">
+    <h2>All {records.length} products</h2>
+    <p>Choose a name to see photographs or a 3D model, the teardown and the source of each figure.<span id="sort-help" hidden> Choose a column heading to sort by it.</span></p>
+    <div class="spec-scroll" tabindex="0" role="region" aria-label="Specifications of all products">
+      <table class="spec-table">
+        <thead><tr><th scope="col">GPU</th>{columns.map(([k, title, unit]) => <th scope="col" data-number={typeof single[0][k] === 'number' || undefined}>{title}{unit && ` (${unit})`}</th>)}<th scope="col">Notes</th></tr></thead>
+        <tbody>{records.map((r) => <tr>
+          <th scope="row"><a href={`/gpu/${r.slug}/`}>{r.name}</a></th>
+          {columns.map(([k]) => r[k] === null ? <td class="none">Not listed</td> : typeof r[k] === 'number' ? <td data-v={r[k]}>{k === 'year' ? r[k] : num(r[k])}</td> : <td>{r[k]}</td>)}
+          <td>{r.memory_note && `${r.memory_note}.`} {r.notes}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band"><div class="container spec-about">
+    <h2>About the data</h2>
+    <div class="prose">
+      <h3>How the figures were checked</h3>
+      <p>Every figure comes from a published document: NVIDIA whitepapers, product pages and user guides, <a href={sources.wiki.url}>Wikipedia’s list of NVIDIA GPUs</a>, and the independent sources named on each product page. The last check was on <time datetime={UPDATED}>{day}</time>.</p>
+      <p>For {cards.length} of the {records.length} products, an automatic test also repeats the arithmetic. CUDA cores × 2 × boost clock must give the listed FP32 rate, and bus width × data rate ÷ 8 must give the listed bandwidth, both within 1%.</p>
+      <p>“Not listed” means that we have no published figure. Some product pages give an estimate, marked as one, and the table leaves it out.</p>
+      <h3>How to read it</h3>
+      <p>FP32 is the peak rate of 32-bit arithmetic. It does not predict gaming performance, least of all between different architectures. Memory bandwidth is also a peak. One terabyte is counted as 1,000 gigabytes.</p>
+      <p>Older products are in <a href="/legacy/">a separate table</a>.</p>
+      <h3>How to cite it</h3>
+      <p>GPU Anatomy. “NVIDIA GPU specs table.” Last checked {day}. {abs('/specs/')}</p>
+      <p>You may copy, change and share the data under <a href={LICENSE} rel="license">CC BY-SA 4.0</a>. Name GPU Anatomy, link to this page, and share your version under the same licence. That licence applies because some figures come from Wikipedia.</p>
+    </div>
+  </div></section>
+</Base>
+<script>
+  // Without this script the table stays in catalog order.
+  const table = document.querySelector<HTMLTableElement>('.spec-table')!;
+  const body = table.tBodies[0], heads = [...table.tHead!.rows[0].cells];
+  document.getElementById('sort-help')!.hidden = false;
+  heads.slice(0, -1).forEach((th, col) => {
+    const button = document.createElement('button'), numeric = 'number' in th.dataset;
+    button.type = 'button';
+    button.append(...th.childNodes);
+    th.append(button);
+    button.addEventListener('click', () => {
+      // Numbers start with the largest, names with A.
+      const now = th.ariaSort, up = now ? now === 'descending' : !numeric;
+      heads.forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+      const value = (r: HTMLTableRowElement) => r.cells[col].dataset.v, dir = up ? 1 : -1;
+      body.append(...[...body.rows].sort((a, b) => {
+        if (!numeric) return dir * a.cells[col].textContent!.localeCompare(b.cells[col].textContent!, 'en', { numeric: true });
+        const x = value(a), y = value(b);
+        return x && y ? dir * (Number(x) - Number(y)) : Number(!x) - Number(!y); // missing figures always go last
+      }));
+    });
+  });
+</script>
