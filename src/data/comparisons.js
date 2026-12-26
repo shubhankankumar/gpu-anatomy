@@ -80,6 +80,20 @@ export const families = [
 // [slug, slug, text]. The text gets both products and the comparison helpers above.
 const pairs = {
   laptops: [
+    ['rtx-5080-laptop', 'rtx-5080', ({ a, b, down, same }) => ({
+      description: `RTX 5080 laptop vs desktop: the same ${same('chip')} chip and ${same('mem')}, but ${down('cores')} fewer CUDA cores and up to 150 W, not ${b.power}.`,
+      verdict: `The laptop RTX 5080 uses the same ${same('chip')} chip as the desktop card, with less of it switched on. It has ${down('cores')} fewer CUDA cores and a power limit of 150 W at most, against ${b.power}. Memory is where they match: both have ${same('mem')}, and the laptop gives up only ${down('bw')} of the bandwidth.`,
+      differs: [
+        `The desktop card is a complete ${same('chip')}, with all ${b.active} processors working. The laptop part runs ${a.active} of them. That is a real cut, but it is not a change of chip, as in the RTX 5090, RTX 5070 Ti and RTX 5070 laptops.`,
+        `Power is the wider gap. The laptop maker sets the limit, from ${a.power}. The rated clocks are ${a.clock} and ${b.clock}, and a chip held to the low end of that range will not stay near its rated clock in heavy work.`,
+        `What is left of the chip is well supplied. It keeps the full ${same('l2')} of cache and the whole ${same('bus')} bus. Each active processor gets ${a.perSm} of bandwidth, against ${b.perSm} on the desktop.`,
+      ],
+      suits: [`People who need ${same('mem')} in a machine they can carry. Look for a model that allows 150 W.`, `People with a desk. It has the whole chip and more than twice the power to run it.`],
+      qa: [
+        ['Is the RTX 5080 laptop the same chip as the desktop RTX 5080?', `Yes, both are ${same('chip')}. The laptop version has ${a.cores} CUDA cores and the desktop version has ${b.cores}.`],
+        ['Which desktop card is closest to the RTX 5080 laptop?', `By chip and memory, the RTX 5070 Ti. It is also a cut-down ${same('chip')} with ${same('mem')} and ${a.bw}. It has 70 active processors and a limit of 300 W, so expect it to be ahead.`],
+        ['Can both run the same AI models?', `Yes, as far as memory goes. Both have ${same('mem')}. The desktop card reads all of it in ${b.readMs} and the laptop in ${a.readMs}, so the upper limit on speed is close for one user.`],
+      ] })],
     ['rtx-5090-laptop', 'rtx-5090', ({ a, b, down, timesB }) => ({
       description: `RTX 5090 laptop vs desktop: not the same chip. The laptop has ${a.chip}, ${a.mem} and up to 150 W. The desktop has ${b.chip}, ${b.mem} and ${b.power}.`,
       verdict: `The laptop RTX 5090 is a different GPU from the desktop card. It uses ${a.chip}, the chip of the desktop RTX 5080, and has ${down('cores')} fewer CUDA cores than the desktop RTX 5090. It also has half the bandwidth and ${a.mem} of memory, not ${b.mem}. Judge the laptop part as its own product.`,
@@ -121,17 +135,17 @@ const pairs = {
         ['How much lower is the peak rate than on the desktop RTX 5070 Ti?', `${down('fp32')} lower, ${a.fp32} against ${b.fp32}. Fewer cores and a lower clock both add to that.`],
       ] })],
     ['rtx-5070-laptop', 'rtx-5070', ({ a, b, down }) => ({
-      description: `RTX 5070 laptop vs desktop: a smaller chip (${a.chip}, not ${b.chip}), ${a.mem} of memory, not ${b.mem}, and ${down('bw')} less bandwidth.`,
-      verdict: `The laptop RTX 5070 is not the desktop card with a lower power limit. It uses ${a.chip}, the chip of the desktop RTX 5060 Ti, with ${down('cores')} fewer CUDA cores. It has ${a.mem} of memory against ${b.mem}, and ${down('bw')} less bandwidth.`,
+      description: `RTX 5070 laptop vs desktop: a smaller chip (${a.chip}, not ${b.chip}), ${a.mem} of memory against ${b.mem}, and ${down('bw')} less bandwidth.`,
+      verdict: `The laptop RTX 5070 is not the desktop card with a lower power limit. It uses ${a.chip}, the chip of the desktop RTX 5060 Ti, with ${down('cores')} fewer CUDA cores. It is sold with ${a.mem} of memory, against ${b.mem}, and has ${down('bw')} less bandwidth.`,
       differs: [
-        `The desktop RTX 5070 uses ${b.chip}, a ${b.area} die with six memory channels. The laptop version uses ${a.chip}, a ${a.area} die with four. That explains the memory: four channels with 2 GB chips give ${a.mem}.`,
+        `The desktop RTX 5070 uses ${b.chip}, a ${b.area} die with six memory channels. The laptop version uses ${a.chip}, a ${a.area} die with four. That explains the memory: four channels with 2 GB chips give 8 GB. A later version uses 3 GB chips to reach ${b.mem}, on the same bus.`,
         `The memory is also slower for each pin, ${a.rate} against ${b.rate}. Slower signals take less power, which counts for more on a battery. The two cuts together take bandwidth from ${b.bw} to ${a.bw}.`,
         `If you want ${b.chip} in a laptop, look at the RTX 5070 Ti laptop. It has 46 of the 50 processors on that chip, and the same ${b.mem} and ${b.bw} as the desktop RTX 5070.`,
       ],
-      suits: [`People who want a thinner laptop for games that fit in ${a.mem}.`, `People who can use a desktop, or need ${b.mem}.`],
+      suits: [`People who want a thinner laptop. Check which memory size the exact model has.`, `People who can use a desktop, and want ${b.mem} with the faster bus.`],
       qa: [
         ['Is the laptop RTX 5070 closer to an RTX 5060 Ti?', `In silicon, yes. It has the same ${a.chip} chip with the same ${a.active} active processors. It has slower memory and a limit of 100 W at most, against 180 W for the desktop RTX 5060 Ti.`],
-        ['Can the laptop version have more than 8 GB?', `The specification lists ${a.mem}. To get ${b.mem} in this family of laptop GPUs, choose the RTX 5070 Ti laptop.`],
+        ['Can the laptop version have more than 8 GB?', `Yes. NVIDIA now lists the RTX 5070 Laptop GPU with 8 GB or 12 GB of GDDR7, both on a ${a.bus} bus. The larger one holds more but is not wider. The RTX 5070 Ti laptop also has 12 GB, with ${b.bw} of bandwidth.`],
       ] })],
     ['rtx-5060-laptop', 'rtx-5060', ({ a, b, down, same }) => ({
       description: `RTX 5060 laptop vs desktop: this time the chip is the same ${same('chip')}. The laptop part has ${down('cores')} fewer cores, slower memory and up to ${a.num('power')} W.`,
@@ -148,7 +162,7 @@ const pairs = {
       ] })],
     ['rtx-5090-laptop', 'rtx-5080-laptop', ({ a, b, up, same }) => ({
       description: `RTX 5090 laptop vs RTX 5080 laptop: one ${same('chip')} chip, ${up('cores')} more cores and ${a.mem} against ${b.mem}, with the same top power limit.`,
-      verdict: `These two laptop GPUs share one chip, ${same('chip')}, and one bandwidth figure, ${same('bw')}. The RTX 5090 laptop has ${up('cores')} more CUDA cores and ${a.mem} of memory against ${b.mem}. Buy it for the memory. The extra cores have to share the same power budget.`,
+      verdict: `The RTX 5090 and RTX 5080 Laptop GPUs share one chip, ${same('chip')}, and one bandwidth figure, ${same('bw')}. The RTX 5090 laptop has ${up('cores')} more CUDA cores and ${a.mem} of memory against ${b.mem}. Buy it for the memory. The extra cores have to share the same power budget.`,
       differs: [
         `The RTX 5090 version turns on ${a.active} of ${a.allSms} processors, and the RTX 5080 version ${b.active}. Bus, memory speed and the ${same('l2')} cache are the same.`,
         `Both stop at 150 W. More processors on the same power must run slower, and the rated clocks show it: ${a.clock} against ${b.clock}. The peak FP32 rate is ${up('fp32')} higher, not ${up('cores')}.`,
@@ -204,7 +218,7 @@ const pairs = {
       ] })],
     ['rtx-5070-ti', 'rtx-4070-ti-super', ({ a, b, up, same }) => ({
       description: `RTX 5070 Ti vs RTX 4070 Ti SUPER: the same peak arithmetic, ${same('mem')} each, and ${up('bw')} more bandwidth on the newer card.`,
-      verdict: `On paper these two do the same amount of arithmetic: ${a.fp32} for the RTX 5070 Ti and ${b.fp32} for the RTX 4070 Ti SUPER. The RTX 5070 Ti moves data ${up('bw')} faster and has newer cores. It is the better hardware when both are on the shelf, but a small reason to replace a card you own.`,
+      verdict: `The RTX 5070 Ti and the RTX 4070 Ti SUPER have the same peak arithmetic on paper: ${a.fp32} for the RTX 5070 Ti and ${b.fp32} for the RTX 4070 Ti SUPER. The RTX 5070 Ti moves data ${up('bw')} faster and has newer cores. It is the better hardware when both are on the shelf, but a small reason to replace a card you own.`,
       differs: [
         `Each card is a cut-down version of its generation’s second chip. ${a.chip} has ${a.off} of ${a.allSms} processors off here. ${b.chip} has ${b.off} of ${b.allSms} off. Both also lose a quarter of the cache, which leaves ${same('l2')}.`,
         `The RTX 5070 Ti has ${up('cores')} more CUDA cores but a lower rated clock, ${a.clock} against ${b.clock}. The two effects cancel, which is why the FP32 figures meet.`,
@@ -217,7 +231,7 @@ const pairs = {
       ] })],
     ['rtx-5070-ti', 'rtx-4080-super', ({ a, b, down, up, same }) => ({
       description: `RTX 5070 Ti vs RTX 4080 SUPER: ${same('mem')} each. The older card has more cores and cache, the newer one ${up('bw')} more memory bandwidth.`,
-      verdict: `These two are closer than their names suggest, and they win in different places. The RTX 4080 SUPER has more CUDA cores, more cache and a higher peak FP32 rate. The RTX 5070 Ti has ${up('bw')} more memory bandwidth and Blackwell’s newer cores. Both have ${same('mem')}, so neither can hold more than the other.`,
+      verdict: `The RTX 4080 SUPER is ahead of the RTX 5070 Ti in processors, and behind it in memory speed. It has more CUDA cores, more cache and a higher peak FP32 rate. The RTX 5070 Ti has ${up('bw')} more memory bandwidth and Blackwell’s newer cores. Both have ${same('mem')}, so neither can hold more than the other.`,
       differs: [
         `The dies are almost the same size, ${a.area} and ${b.area}. The difference is how much of each is in use. The RTX 4080 SUPER runs all ${b.active} processors of ${b.chip}. The RTX 5070 Ti runs ${a.active} of ${a.allSms} on ${a.chip} and also gives up a quarter of the cache, ${a.l2} against ${b.l2}.`,
         `The memory leans the other way. Both buses are ${same('bus')} wide, but GDDR7 carries ${a.rate} and the GDDR6X here carries ${b.rate}. With fewer processors to share it, each one on the RTX 5070 Ti gets ${a.perSm}, against ${b.perSm}.`,
@@ -375,6 +389,21 @@ const pairs = {
       ] })],
   ],
   workstations: [
+    ['rtx-pro-6000-blackwell', 'h100', ({ a, b, down, up, upB, timesB }) => ({
+      description: `RTX PRO 6000 Blackwell vs H100: ${a.mem} against ${b.mem}, but ${timesB('bw')} the memory bandwidth on the H100. Which AI jobs suit each.`,
+      note: 'These figures are for the workstation card and for the H100 SXM5 module. The H100 PCIe and H100 NVL cards have other figures.',
+      verdict: `The RTX PRO 6000 Blackwell holds more, and the H100 moves data faster. The PRO card has ${a.mem} of memory against ${b.mem}, and supports FP4. The H100 has ${timesB('bw')} the bandwidth, and NVLink to join eight GPUs. Choose the PRO card for one large model on one card, and the H100 for serving many users or for training across GPUs.`,
+      differs: [
+        `Memory type explains most of it. The PRO card has GDDR7 chips on the circuit board, over ${a.bus.replace('-bit', '')} wires. The H100 has HBM3 stacks inside its package, over ${b.bus.replace('-bit', '')}. For each processor that is ${a.perSm} against ${b.perSm}.`,
+        `For a chatbot with one user, this sets the pace. A model reads its active weights once for every word it writes. Reading the whole memory takes ${a.readMs} on the PRO card and ${b.readMs} on the H100.`,
+        `The PRO card is the newer chip, from ${a.year} against ${b.year}. Its tensor cores accept FP4, which halves the size of a model against FP8. It also has ray tracing cores and display outputs, which the H100 lacks. The H100 has ${b.fp64} of FP64 for science and NVLink at ${b.nvlink}. NVIDIA’s pages for the PRO card list no NVLink.`,
+      ],
+      suits: [`One person or a small team, running a model that fits in ${a.mem} on a single card, or mixing AI with rendering. It fits an ordinary workstation that can supply ${a.power}.`, `Training, and serving many users at once, where bandwidth and the link between GPUs count for more than capacity.`],
+      qa: [
+        ['Is the RTX PRO 6000 faster than an H100?', `In plain FP32 it is rated ${up('fp32')} higher. In memory bandwidth it is ${down('bw')} lower, and most language models wait for memory. The answer depends on the job, and we publish specifications here, not benchmarks.`],
+        ['Can the RTX PRO 6000 use NVLink like the H100?', `NVIDIA’s product pages for it list no NVLink. Several cards in one computer exchange data over PCI Express Gen 5. An H100 module has ${b.nvlink} of NVLink as well.`],
+        ['Does the server version have the same bandwidth?', `Not according to NVIDIA. Its page for the RTX PRO 6000 Server Edition lists a lower bandwidth than its page for the workstation card. Check which version a cloud service rents.`],
+      ] })],
     ['rtx-pro-6000-blackwell', 'rtx-5090', ({ a, b, up, times, same }) => ({
       description: `RTX PRO 6000 Blackwell vs RTX 5090: the same ${same('chip')} chip and bandwidth, ${times('mem')} the memory and ${up('cores')} more CUDA cores.`,
       verdict: `The RTX PRO 6000 Blackwell is the RTX 5090 chip with ${times('mem')} the memory: ${a.mem} against ${b.mem}. It has ${up('cores')} more CUDA cores and the same ${same('bw')} of bandwidth. If your work fits in ${b.mem}, the RTX 5090 does most of the same job. If it does not, only the PRO card will hold it.`,
@@ -417,6 +446,21 @@ const pairs = {
       ] })],
   ],
   'data-center': [
+    ['h100', 'rtx-4090', ({ a, b, up, down, times }) => ({
+      description: `H100 vs RTX 4090: nearly the same number of CUDA cores, but ${times('mem')} the memory and ${times('bw')} the bandwidth. Why the H100 is the AI chip.`,
+      note: 'These figures are for the H100 SXM5 module, not the PCIe card.',
+      verdict: `The H100 and the RTX 4090 have nearly the same number of CUDA cores, ${a.cores} and ${b.cores}. The difference is everything around them. The H100 has ${times('mem')} the memory, ${times('bw')} the bandwidth, and a fast link to other GPUs. For one person with a model that fits in ${b.mem}, the RTX 4090 is enough. The H100 is made for models that do not fit in one GPU.`,
+      differs: [
+        `Both are very large chips. The H100 has the ${a.area} ${a.chip}, and the RTX 4090 has the ${b.area} ${b.chip}, both on TSMC 4N. In peak FP32 the gaming card is even ahead, ${b.fp32} against ${a.fp32}, because it runs at a higher clock.`,
+        `Memory is the main gap. The H100 has HBM3 stacks beside the GPU in one package, over ${a.bus.replace('-bit', '')} wires. The RTX 4090 has GDDR6X chips on the board, over ${b.bus.replace('-bit', '')}. Each processor in the H100 gets ${a.perSm}, against ${b.perSm}.`,
+        `The rest of the area went to different jobs. The H100 has ${a.fp64} of FP64 for science and NVLink at ${a.nvlink}, which lets eight work on one model. The RTX 4090 has ray tracing cores and display outputs. The H100 has neither.`,
+      ],
+      suits: [`Companies that train large models, or serve them to many users, in a server built for up to 700 W per module.`, `One person who runs models that fit in ${b.mem}, renders, or plays games on the same card.`],
+      qa: [
+        ['Can an H100 play games?', `It is a poor choice for that. It has no display outputs and no ray tracing cores, and only two of its texture processing clusters can do graphics work at all.`],
+        ['Why does the H100 cost more than an RTX 4090?', `We do not track prices, but the hardware explains part of it. The die is ${up('area')} larger, the memory comes as HBM stacks that need an advanced package, and the module carries NVLink. The market also differs: the H100 is sold to data centers.`],
+        ['Can four RTX 4090 cards replace one H100?', `In capacity, yes: four have 96 GB between them. But the RTX 4090 has no NVLink, so a model that is split over them has to exchange results through PCI Express. That can be fine for one user and slow for training.`],
+      ] })],
     ['h100', 'h200', ({ a, b, upB, same }) => ({
       description: `H100 vs H200: the same ${same('chip')} chip and the same peak throughput. The H200 has ${upB('mem')} more memory and ${upB('bw')} more bandwidth.`,
       verdict: `The H200 is an H100 with better memory. The ${same('chip')} chip, the ${same('cores')} CUDA cores and the peak throughput are the same. The H200 has ${b.mem} against ${a.mem}, and ${b.bw} of bandwidth against ${a.bw}. For running large language models, that is often the part that counts.`,
@@ -529,6 +573,20 @@ const pairs = {
       ] })],
   ],
   robots: [
+    ['dgx-spark', 'rtx-5090', ({ a, b, down, times, timesB }) => ({
+      description: `DGX Spark vs RTX 5090 for local AI: ${times('mem')} the memory on the Spark, ${timesB('bw')} the bandwidth on the RTX 5090. Which models suit each.`,
+      verdict: `Choose by the size of the model. The RTX 5090 is much faster with any model that fits in its ${b.mem}, because it has ${timesB('bw')} the memory bandwidth. The DGX Spark has ${a.mem}, ${times('mem')} as much, so it can load models that the RTX 5090 cannot hold at all. It runs them slowly, at ${a.bw}.`,
+      differs: [
+        `They are different kinds of product. The Spark is a complete computer with a 20-core Arm CPU, storage and a 240 W supply. The RTX 5090 is a card that needs a computer around it, and draws up to ${b.power} by itself.`,
+        `For language models, bandwidth sets the ceiling. A model reads its active weights once for every word-piece it writes for one user. With weights that fill ${b.mem}, that is at most ${Math.floor(b.num('bw') / b.num('mem'))} a second on the RTX 5090 and ${Math.floor(a.num('bw') / b.num('mem'))} on the Spark. Real speed is lower on both.`,
+        `The Spark’s memory is shared by the CPU and GPU, and its GPU has ${down('cores')} fewer CUDA cores. Both belong to the Blackwell generation and handle FP4, so a model prepared for one should suit the other, if it fits.`,
+      ],
+      suits: [`Developers who want to load and test large models at a desk, and then move them to a data center GPU. Models that read only part of their weights for each word suit it best.`, `People whose models fit in ${b.mem} with room for the conversation, who generate images, or also play games.`],
+      qa: [
+        ['Can an RTX 5090 run a 70B model?', `Not in FP4 on one card. At half a byte for each parameter, the weights alone are larger than its ${b.mem}. The DGX Spark holds them with room to spare, but at ${a.bw} its upper limit for one user is about ${Math.floor(a.num('bw') / 35)} word-pieces a second, unless the model reads only part of its weights.`],
+        ['Is the DGX Spark faster than an RTX 5090?', `Not for work that fits on the card. The RTX 5090 has ${timesB('cores')} the CUDA cores and ${timesB('bw')} the bandwidth. The Spark wins only when the job needs more than ${b.mem}.`],
+        ['Can two RTX 5090 cards match the memory of a DGX Spark?', `No. It takes four, at ${b.mem} each, to reach ${a.mem}. They would have far more bandwidth, but each one draws up to ${b.power}, and the model has to be split between them.`],
+      ] })],
     ['dgx-spark', 'jetson-thor', ({ a, b, times, timesB, same }) => ({
       description: `DGX Spark vs Jetson AGX Thor: both have ${same('mem')} of shared memory at ${same('bw')}. One is a desktop computer, the other a robot module.`,
       verdict: `The DGX Spark is a finished computer for a desk, and the Jetson AGX Thor is a module to build into a robot. Both have ${same('mem')} of shared memory at ${same('bw')}, so they can hold much the same AI models. The Spark has ${times('cores')} the CUDA cores. Thor has ${timesB('fp4s')} the listed FP4 rate.`,

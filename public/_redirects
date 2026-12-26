@@ -69,3 +69,11 @@
 /compare/jetson-thor-vs-dgx-spark/ /compare/dgx-spark-vs-jetson-thor/ 301
 /compare/jetson-orin-vs-jetson-thor /compare/jetson-thor-vs-jetson-orin/ 301
 /compare/jetson-orin-vs-jetson-thor/ /compare/jetson-thor-vs-jetson-orin/ 301
+/compare/rtx-5080-vs-rtx-5080-laptop /compare/rtx-5080-laptop-vs-rtx-5080/ 301
+/compare/rtx-5080-vs-rtx-5080-laptop/ /compare/rtx-5080-laptop-vs-rtx-5080/ 301
+/compare/h100-vs-rtx-pro-6000-blackwell /compare/rtx-pro-6000-blackwell-vs-h100/ 301
+/compare/h100-vs-rtx-pro-6000-blackwell/ /compare/rtx-pro-6000-blackwell-vs-h100/ 301
+/compare/rtx-4090-vs-h100 /compare/h100-vs-rtx-4090/ 301
+/compare/rtx-4090-vs-h100/ /compare/h100-vs-rtx-4090/ 301
+/compare/rtx-5090-vs-dgx-spark /compare/dgx-spark-vs-rtx-5090/ 301
+/compare/rtx-5090-vs-dgx-spark/ /compare/dgx-spark-vs-rtx-5090/ 301

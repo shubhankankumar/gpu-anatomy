@@ -32,3 +32,4 @@
   .versus .versus-group { border: 0; }
   .versus .versus-group th { padding-top: var(--space-lg); font-size: var(--text-title); }
 }
+.checked { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
