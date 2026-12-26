@@ -1,0 +1,41 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/main.css';
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0d386e" />
+    {/* Not preloaded: Chrome would hold back the first paint until the fonts arrive. */}
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-body" />
+    <Font cssVariable="--font-outlier" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top"><div class="container"><a class="mark" href="/">GPU Anatomy</a><nav aria-label="Main"><a href="/#catalog">Current GPUs</a><a href="/legacy/">Older GPUs</a></nav></div></header>
+    <main id="main"><slot /></main>
+    <footer class="foot"><div class="container">
+      <p class="foot-line">Built from public documents and photographs.</p>
+      <p>An independent educational project, not affiliated with NVIDIA. NVIDIA, GeForce and other names are trademarks of their owners.</p>
+      <slot name="credits" />
+    </div></footer>
+    <script>
+    // Fetch a page of this site as soon as someone points at its link, so the click feels instant.
+    const seen = new Set([location.pathname]);
+    document.addEventListener('pointerover', (e) => {
+      const a = (e.target as Element).closest('a');
+      if (!a || a.origin !== location.origin || !a.pathname.endsWith('/') || seen.has(a.pathname)) return;
+      seen.add(a.pathname);
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: a.pathname }));
+    });
+  </script>
+  </body>
+</html>
