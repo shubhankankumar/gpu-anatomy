@@ -1,16 +1,17 @@
 ---
 import photos from '../data/photos.json';
 const { gpu } = Astro.props;
-const first = gpu.gallery[0];
+const first = gpu.gallery[0], short = gpu.name.replace('GeForce ', '');
+const alt = (g) => (g.cap.includes(short) ? g.cap : `${gpu.name}: ${g.cap}`);
 ---
 <section class="gallery" aria-label={`Photos of the ${gpu.name}`}>
   <figure>
-    <div class="stage"><img id="stage-img" fetchpriority="high" src={`/photos/${first.img}.avif`} srcset={`/photos/${first.img}-m.avif 900w, /photos/${first.img}.avif 1600w`} sizes="(max-width: 60rem) 92vw, 90vh" width="1920" height="1080" alt={first.cap} fetchpriority="high" /></div>
+    <div class="stage"><img id="stage-img" fetchpriority="high" src={`/photos/${first.img}.avif`} srcset={`/photos/${first.img}-m.avif 900w, /photos/${first.img}.avif 1600w`} sizes="(max-width: 60rem) 92vw, 90vh" width="1920" height="1080" alt={alt(first)} /></div>
     <figcaption><span id="stage-cap" aria-live="polite">{first.cap}</span> <a id="stage-src" href={photos[first.img].page}>Photo: <span id="stage-by">{photos[first.img].author}</span>, {photos[first.img].license}</a></figcaption>
   </figure>
   <ul class="thumbs">
     {gpu.gallery.map((g, i) => <li><a href={`/photos/${g.img}.avif`} data-thumb data-cap={g.cap} data-page={photos[g.img].page} data-by={photos[g.img].author} aria-current={i === 0 ? 'true' : undefined}>
-      <img src={`/photos/${g.img}-t.avif`} width="480" height="270" alt="" loading="lazy" /><span>{g.label}</span></a></li>)}
+      <img src={`/photos/${g.img}-t.avif`} width="480" height="270" alt={alt(g)} loading="lazy" /><span>{g.label}</span></a></li>)}
   </ul>
   <p class="photo-note">{gpu.photoNote}</p>
 </section>
@@ -19,7 +20,7 @@ const first = gpu.gallery[0];
   const $ = (id: string) => document.getElementById(id)!;
   const show = (a: HTMLAnchorElement) => {
     const d = a.dataset, img = $('stage-img') as HTMLImageElement;
-    img.srcset = `${a.href.replace('.avif', '-m.avif')} 900w, ${a.href} 1600w`; img.src = a.href; img.alt = d.cap!; $('stage-cap').textContent = d.cap!; $('stage-by').textContent = d.by!;
+    img.srcset = `${a.href.replace('.avif', '-m.avif')} 900w, ${a.href} 1600w`; img.src = a.href; img.alt = a.querySelector('img')!.alt; $('stage-cap').textContent = d.cap!; $('stage-by').textContent = d.by!;
     ($('stage-src') as HTMLAnchorElement).href = d.page!;
     thumbs.forEach((t) => (t === a ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
   };

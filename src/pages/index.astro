@@ -1,16 +1,24 @@
 ---
+import '../styles/pages.css';
 import Base from '../layouts/Base.astro';
 import photos from '../data/photos.json';
 import { gpus, groups } from '../data/gpus.js';
+import { comparisons } from '../data/comparisons.js';
+import { guides } from '../data/guides.js';
+import { SITE, abs } from '../data/site.js';
 // The photo is the cover, unless it does not show this product clearly.
 const photo = (g) => g.gallery && !g.modelCover;
 const thumb = (g) => (photo(g) ? `/photos/${g.gallery[0].img}-t.avif` : `/models/${g.slug}-t.avif`);
+const jsonLd = [{ '@type': 'CollectionPage', '@id': `${SITE}/#catalog-page`, name: 'NVIDIA GPU specs and 3D teardowns', url: `${SITE}/`, isPartOf: { '@id': `${SITE}/#site` },
+  mainEntity: { '@type': 'ItemList', name: 'NVIDIA GPUs', numberOfItems: gpus.length, itemListElement: gpus.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: `NVIDIA ${g.name}`, url: abs(`/gpu/${g.slug}/`) })) } }];
+// Chosen by hand from what people search for.
+const popular = ['rtx-5090-vs-rtx-5080', 'rtx-5090-vs-rtx-4090', 'rtx-5070-ti-vs-rtx-5080', 'rtx-5070-ti-vs-rtx-5070', 'rtx-5090-laptop-vs-rtx-5090', 'h100-vs-h200'].flatMap((slug) => comparisons.find((c) => c.slug === slug) ?? []);
 const authors = [...new Map(gpus.filter(photo).map((g) => photos[g.gallery[0].img]).map((p) => [p.author + p.license, p])).values()];
 ---
-<Base title="GPU Anatomy: NVIDIA GPUs, taken apart" description="A catalog of NVIDIA GPUs with full specifications, a 3D teardown and an explanation of each one from first principles.">
+<Base title="NVIDIA GPU specs and 3D teardowns | GPU Anatomy" description={`Specs, photos and 3D teardowns of ${gpus.length} NVIDIA GPUs, from GeForce RTX cards to the H100 and Rubin, with a source for every figure.`} jsonLd={jsonLd}>
   <section class="container intro">
-    <h1>NVIDIA GPUs, taken apart</h1>
-    <p class="lead">Pick one, pull it apart in 3D, and follow it down to a single transistor.</p>
+    <h1>NVIDIA GPU specs and teardowns</h1>
+    <p class="lead">{gpus.length} NVIDIA GPUs, taken apart. Pick one, pull it apart in 3D, and follow it down to a single transistor.</p>
   </section>
   <div id="catalog" class="container">
     <nav class="jump" aria-label="Product families">{groups.map(([name, id]) => <a href={`#${id}`}>{name}</a>)}</nav>
@@ -18,12 +26,20 @@ const authors = [...new Map(gpus.filter(photo).map((g) => photos[g.gallery[0].im
       <h2>{name}</h2><p>{text}</p>
       <div class="catalog">
         {gpus.filter((g) => g.group === name).map((g, i) => <a class="entry" href={`/gpu/${g.slug}/`}>
-          <div class="entry-photo"><img src={thumb(g)} width="600" height="375" alt="" loading={n || i > 3 ? 'lazy' : undefined} /></div>
+          <div class="entry-photo"><img src={thumb(g)} width="600" height="375" alt={photo(g) ? g.gallery[0].cap : `3D model of the ${g.name}`} loading={n || i > 3 ? 'lazy' : undefined} /></div>
           <div class="entry-text"><h3>{g.name}</h3><p>{g.cardLine}</p><p>{g.chip}, {g.year}</p></div>
         </a>)}
       </div>
     </section>)}
   </div>
+  <section class="container questions">
+    <h2>Compare and look up</h2>
+    <div class="links">
+      <div><h3>Popular comparisons</h3><ul>{popular.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul><p><a href="/compare/">All comparisons</a></p></div>
+      <div><h3>Guides</h3><ul>{guides.slice(0, 6).map((g) => <li><a href={`/guides/${g.slug}/`}>{g.title}</a></li>)}</ul><p><a href="/guides/">All guides</a></p></div>
+      <div><h3>Every figure in one table</h3><p>Memory, cores, bandwidth, power and transistors for all {gpus.length} products, to sort or download.</p><p><a href="/specs/">See the full spec table</a></p></div>
+    </div>
+  </section>
   <p class="container more">Looking for something older? <a href="/legacy/">See the GPUs that came before</a>.</p>
   <p slot="credits" data-credits>Photographs: {authors.map((p) => <><a href={p.page}>{p.author}</a>, <a href={p.licenseUrl}>{p.license}</a>. </>)}Resized and converted to AVIF. Other pictures are 3D models drawn for this site. Each product page lists its own credits.</p>
 </Base>
