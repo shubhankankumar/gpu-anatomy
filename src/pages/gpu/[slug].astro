@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Viewer from '../../components/Viewer.astro';
+import Gallery from '../../components/Gallery.astro';
+import Diagram from '../../components/Diagram.astro';
+import Hotspots from '../../components/Hotspots.astro';
+import PowerCalc from '../../components/PowerCalc.astro';
+import Source from '../../components/Source.astro';
+import photos from '../../data/photos.json';
+import { gpus } from '../../data/gpus.js';
+import { sources, kinds } from '../../data/sources.js';
+export const getStaticPaths = () => gpus.map((gpu) => ({ params: { slug: gpu.slug }, props: { gpu } }));
+const { gpu } = Astro.props;
+const inScene = { rack: 'system', server: 'system', nvlink: 'system', module: 'board', board: 'board', cooler: 'board', power: 'power', memory: 'memory', hbm: 'memory', package: 'package', die: 'die', gpc: 'die', sm: 'sm', tensor: 'sm', logic: 'transistor', transistor: 'transistor' };
+const poster = `/models/${gpu.slug}.avif`;
+const used = new Set([...gpu.specs.flatMap(([, r]) => r.map((x) => x[2])), ...gpu.layers.flatMap((l) => l.facts.map((f) => f.src))]);
+---
+<Base title={`${gpu.name}: photos, specifications and teardown`} description={gpu.tagline}>
+  <section class="container product">
+    <div class="product-head">
+      <div><h1 class="display-s">{gpu.name}</h1><p class="lead">{gpu.tagline}</p></div>
+      <p class="actions"><a class="btn btn--primary" href="#model">Take it apart in 3D</a><a class="btn" href="#teardown">Read the teardown</a><a class="btn" href="#specs">See the specs</a></p>
+    </div>
+    {gpu.gallery ? <Gallery gpu={gpu} /> : <div id="model"><Viewer model={gpu.model} name={gpu.name} poster={poster} /><p class="photo-note">We found no openly licensed photo of this product, so the 3D model takes its place. Drag to turn it, and choose any part to learn what it does.</p></div>}
+  </section>
+
+  {gpu.gallery && <section id="model" class="container model">
+    <h2>Take it apart</h2>
+    <p class="lead">Drag to turn it, pull it apart, and choose any part to learn what it does. Then go inside, down to one transistor.</p>
+    <Viewer model={gpu.model} name={gpu.name} poster={poster} />
+  </section>}
+
+  <section id="specs" class="band"><div class="container">
+    <h2>Specifications</h2>
+    <div class="specs">
+      {gpu.specs.map(([group, rows]) => <table><caption>{group}</caption><tbody>{rows.map(([k, v, s]) => <tr><th scope="row">{k}</th><td>{v}</td><td><Source src={s} kind={s} /></td></tr>)}</tbody></table>)}
+    </div>
+  </div></section>
+
+  <section id="teardown" class="container teardown">
+    <div class="teardown-head">
+      <h2>The teardown</h2>
+      <p class="lead">Each layer opens the one before it. Read the main text for the idea, and open the questions for the detail.</p>
+      <p>Every fact says where it comes from: {Object.values(kinds).join(', ').toLowerCase()}. NVIDIA does not publish its circuit schematics, so anything at circuit level explains the standard design, not a leaked one.</p>
+    </div>
+    <nav class="depth" aria-label="Teardown layers"><ol>{gpu.layers.map((l) => <li><a href={`#${l.id}`}>{l.title}{l.scale && <span class="num">{l.scale}</span>}</a></li>)}</ol></nav>
+    <div class="layers">
+      {gpu.layers.map((l) => <article id={l.id} class="layer">
+        <h3>{l.title}</h3>
+        {l.scale && <div class="dim"><span class="num">{l.scale}</span></div>}
+        <p class="lead">{l.lead}</p>
+        {inScene[l.id] && <p><a href="#model" data-scene={inScene[l.id]}>See this in 3D</a></p>}
+        {l.diagram === 'hotspots' ? <Hotspots gpu={gpu} /> : l.diagram && <Diagram layer={l} gpu={gpu} />}
+        <div class="prose" set:html={l.body} />
+        {l.calc && <PowerCalc calc={l.calc} />}
+        <table class="facts"><caption>Facts and sources</caption><tbody>{l.facts.map((f) => <tr><th scope="row">{f.k}</th><td>{f.v}</td><td><Source src={f.src} kind={f.kind} /></td></tr>)}</tbody></table>
+        {l.deeper.map((q) => <details><summary>{q.q}</summary><div class="prose" set:html={q.a} /></details>)}
+      </article>)}
+    </div>
+  </section>
+
+  <section id="sources" class="band"><div class="container">
+    <h2>Sources</h2>
+    <ul class="sources">{Object.entries(sources).filter(([k]) => used.has(k)).map(([, s]) => <li><a href={s.url}>{s.name}</a> <span>{kinds[s.kind]}</span></li>)}</ul>
+  </div></section>
+  <p slot="credits" data-credits>3D models drawn for this site.{gpu.slug === 'rtx-4090' && ' The circuit board image on the RTX 4090 model is adapted from the board photo, with parts painted out.'} {gpu.gallery && 'Photographs, resized, converted to AVIF and in some cases cropped: '}{gpu.gallery?.map((g) => <><a href={photos[g.img].page}>{g.label}</a> by {photos[g.img].author}, <a href={photos[g.img].licenseUrl}>{photos[g.img].license}</a>. </>)}</p>
+</Base>
+<script>
+  // Mark the layer being read in the side list.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.depth a')].map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    links.get(e.target.id)?.setAttribute('aria-current', 'true');
+  }), { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('.layer').forEach((l) => io.observe(l));
+</script>

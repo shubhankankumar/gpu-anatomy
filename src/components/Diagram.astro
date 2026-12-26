@@ -1,0 +1,239 @@
+---
+// Every drawing is schematic: it shows how parts relate, never measured positions.
+const { layer, gpu } = Astro.props;
+const d = layer.diagram;
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const captions = {
+  cooler: 'Heat path, seen from the side. Not to scale.',
+  buck: layer.calc?.vin === 12 ? 'One phase of the converter. Not to scale.' : 'The principle, shown as a single step. The real design may convert in two.',
+  pam4: 'The same eight bits sent two ways.',
+  flipchip: 'Cut through the package. Thicknesses exaggerated.',
+  die: 'Unit counts are official. Positions, including which units are off, are illustrative.',
+  gpc: 'One full GPC and the path a triangle takes through it.',
+  sm: 'One SM. Block sizes do not represent area.',
+  gates: 'Three circuits that everything else is built from.',
+  finfet: 'A FinFET and the wiring above it. Not to scale.',
+  rack: 'Four servers in one rack, joined to the network. Not to scale.',
+  dgx: 'Main parts and how they connect. Not a physical layout.',
+  nvlink: 'Every GPU connects to all four switches.',
+  sxm: 'How the parts relate. Fewer power blocks are drawn than exist.',
+  cowos: 'Cut through the package. Thicknesses exaggerated.',
+  hbm: 'One memory stack beside the GPU. Not to scale.',
+  matmul: 'One output number uses one whole row and one whole column.',
+};
+const alt = `${layer.title}: ${captions[d]}`;
+const die = layer.die;
+let H = 460, gw = 0, gh = 0, rowsN = 0;
+if (d === 'die') {
+  rowsN = die.gpcs / die.cols; gw = 700 / die.cols; gh = 170; H = 600;
+}
+const gpcPos = (i) => { const c = i % die.cols, r = Math.floor(i / die.cols); return [130 + c * gw, r === 0 ? 70 : 350]; };
+---
+<figure class="diagram">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label={`${layer.title} diagram, scrolls sideways on small screens`}>
+  <svg viewBox={`0 0 960 ${H}`} role="img" aria-label={alt}>
+    <defs>
+      <pattern id={`h-${layer.id}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" class="l2" /></pattern>
+      <marker id={`a-${layer.id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 9 5 0 9" class="l" /></marker>
+    </defs>
+
+    {d === 'cooler' && <g>
+      {range(34).map((i) => <path d={`M${110 + i * 22} 60V210`} class="l2" />)}
+      <rect x="100" y="60" width="746" height="150" class="l" />
+      {[100, 135, 170].map((y) => <path d={`M${y === 100 ? 330 : y === 135 ? 370 : 410} 250V${y}H${820}`} class="l h" />)}
+      <rect x="270" y="250" width="330" height="40" class="l f" /><text x="435" y="275" class="m">Vapor chamber</text>
+      <rect x="375" y="304" width="120" height="22" class="solid" /><text x="435" y="320" class="m inv">GPU die</text>
+      <rect x="290" y="300" width="60" height="26" class="l" /><rect x="520" y="300" width="60" height="26" class="l" />
+      <text x="320" y="346" class="m s">Memory</text><text x="550" y="346" class="m s">Memory</text>
+      <path d="M100 356H640" class="l h" /><text x="108" y="380">Circuit board</text>
+      {[150, 190, 230].map((x) => <path d={`M${x} 14V52`} class="l" marker-end={`url(#a-${layer.id})`} />)}
+      <text x="250" y="36">Fan 1 pushes air into the fins</text>
+      {[700, 740, 780].map((x) => <path d={`M${x} 400V222`} class="l" marker-end={`url(#a-${layer.id})`} />)}
+      {[700, 740, 780].map((x) => <path d={`M${x} 52V14`} class="l" marker-end={`url(#a-${layer.id})`} />)}
+      <text x="668" y="428">Fan 2 blows straight through</text>
+      <text x="856" y="106">Heatpipes</text><text x="856" y="200">Fins</text>
+      <path d="M435 300V292" class="l" />
+    </g>}
+
+    {d === 'buck' && <g>
+      <text x="40" y="66">{layer.calc.vin === 12 ? '12 V in' : 'Supply in'}</text><path d="M40 80H240V130" class="l h" />
+      <rect x="200" y="130" width="80" height="60" class="l f" /><text x="240" y="165" class="m">High</text>
+      <path d="M240 190V270" class="l h" /><rect x="200" y="270" width="80" height="60" class="l f" /><text x="240" y="305" class="m">Low</text>
+      <path d="M240 330V390" class="l h" />
+      <rect x="40" y="200" width="100" height="60" class="l" /><text x="90" y="235" class="m">Driver</text>
+      <path d="M140 215H170V160H198M140 245H170V300H198" class="l" />
+      <path d="M240 230H390" class="l h" />
+      <path d="M390 230c0-34 40-34 40 0c0-34 40-34 40 0c0-34 40-34 40 0c0-34 40-34 40 0H880" class="l h" /><text x="470" y="180" class="m">Inductor</text>
+      <path d="M640 230V290M610 290H670M610 304H670M640 304V390" class="l h" /><text x="684" y="303">Capacitors</text>
+      <path d="M820 230V270" class="l h" /><rect x="770" y="270" width="100" height="60" class="solid" /><text x="820" y="305" class="m inv">GPU</text><path d="M820 330V390" class="l h" />
+      <path d="M200 390H860" class="l h" /><text x="112" y="395">Ground</text>
+      <path d="M280 60V28H296V60H330V28H346V60H380V28H396V60H420" class="l" /><text x="280" y="86" class="s">Chopped: short pulses</text>
+      <path d="M690 44q15-14 30 0t30 0t30 0t30 0" class="l" /><text x="690" y="76" class="s">Smoothed: steady, about 1 V</text>
+      <path d="M345 96V218" class="l2" /><path d="M750 86V218" class="l2" />
+      <path d="M820 420H90V268" class="l2" marker-end={`url(#a-${layer.id})`} /><text x="330" y="444" class="s">Feedback: the controller compares the output with its target and adjusts the pulses</text>
+    </g>}
+
+    {d === 'pam4' && <g>
+      <text x="40" y="36">Two levels, one bit per symbol</text>
+      {[0, 1].map((i) => <path d={`M120 ${70 + i * 90}H900`} class="l2" />)}
+      <text x="96" y="75" class="e s">1</text><text x="96" y="165" class="e s">0</text>
+      <path d="M120 70H217.500V160H315V70H412.500V70H510V160H607.500V160H705V160H802.500V70H900" class="l h" />
+      {'10110001'.split('').map((b, i) => <text x={168 + i * 97.5} y="188" class="m s">{b}</text>)}
+      <text x="40" y="236">Four levels, two bits per symbol: same bits in half the time</text>
+      {range(4).map((i) => <g><path d={`M120 ${270 + i * 45}H900`} class="l2" /><text x="96" y={275 + i * 45} class="e s">{['11', '10', '01', '00'][i]}</text></g>)}
+      <path d="M120 315H217.500V270H315V405H412.500V360H510" class="l h" />
+      {['10', '11', '00', '01'].map((b, i) => <text x={168 + i * 97.5} y="434" class="m s">{b}</text>)}
+      <path d="M560 270V315" class="l" marker-start={`url(#a-${layer.id})`} marker-end={`url(#a-${layer.id})`} /><text x="576" y="298">A third of the gap, so less room for noise</text>
+    </g>}
+
+    {(d === 'flipchip' || d === 'cowos') && <g>
+      {d === 'flipchip' ? <g>
+        <rect x="330" y="70" width="300" height="70" class="solid" /><text x="480" y="112" class="m inv">{gpu.chip} die, face down</text>
+        {range(19).map((i) => <circle cx={345 + i * 15} cy="149" r="5" class="l f" />)}
+        <rect x="150" y="90" width="90" height="68" class="l f" /><rect x="720" y="90" width="90" height="68" class="l f" /><text x="195" y="128" class="m s">Stiffener</text><text x="765" y="128" class="m s">Stiffener</text>
+        <text x="650" y="60">Bare silicon faces the cooler</text><path d="M646 56H560V68" class="l2" />
+        <text x="236" y="58" class="s">Solder bumps</text><path d="M290 66V149H336" class="l2" />
+      </g> : <g>
+        <rect x="350" y="50" width="260" height="62" class="solid" /><text x="480" y="87" class="m inv">GH100 GPU</text>
+        {[180, 640].map((x) => <g>{range(8).map((i) => <rect x={x} y={50 + i * 7.75} width="140" height="7.75" class="l f" />)}</g>)}
+        <text x="250" y="38" class="m">HBM3 stack</text><text x="710" y="38" class="m">HBM3 stack</text>
+        {range(42).map((i) => <circle cx={184 + i * 14.4} cy="117" r="3" class="l" />)}<text x="820" y="122" class="s">Microbumps</text>
+        <rect x="160" y="123" width="640" height="36" class="l f" /><text x="820" y="148" class="s">Silicon interposer</text>
+        {range(26).map((i) => <path d={`M${180 + i * 24} 134V159`} class="l" />)}
+        <path d="M316 128H352M608 128H644" class="l h" /><text x="24" y="148" class="s">Vias through silicon</text>
+      </g>}
+      <rect x="130" y="160" width="700" height="80" class="l f" />
+      {range(15).map((i) => <path d={`M${345 + i * 19.3} 160V184L${160 + i * 45.7} 212V240`} class="l2" />)}
+      <text x="140" y="180" class="s">Substrate</text>
+      {range(24).map((i) => <circle cx={150 + i * 28.7} cy="252" r="11" class="l" />)}
+      <rect x="60" y="264" width="840" height="60" class="l" />
+      {[280, 296, 310].map((y) => <path d={`M60 ${y}H900`} class="l2" />)}
+      <text x="60" y="350">{d === 'flipchip' ? 'Graphics card circuit board' : 'SXM5 module board'}</text>
+      <path d="M100 392H860" class="l" /><text x="100" y="418">Finest wiring at the top</text><text x="860" y="418" class="e">Coarsest at the bottom</text>
+    </g>}
+
+    {d === 'die' && <g>
+      <rect x="60" y="20" width="840" height="560" class="l h" />
+      <rect x="130" y="30" width="700" height="30" class="l" /><text x="480" y="50" class="m s">{die.top}</text>
+      <rect x="130" y="540" width="700" height="30" class="l" /><text x="480" y="560" class="m s">{die.bottom}</text>
+      <rect x="130" y="252" width="700" height="86" class="l f" /><text x="480" y="300" class="m">{die.l2}</text>
+      {range(die.mem).map((i) => { const n = die.mem / 2, h = 540 / n, y = 30 + (i % n) * h; const off = die.memOff?.includes(i); return <rect x={i < n ? 70 : 840} y={y} width="50" height={h - 8} class={off ? 'hatch' : 'l'} fill={off ? `url(#h-${layer.id})` : undefined}><title>{die.memLabel}{off ? ' (unused)' : ''}</title></rect>; })}
+      {range(die.gpcs).map((g) => { const [x, y] = gpcPos(g); const tw = (gw - 16) / die.tpcs; return <g>
+        <rect x={x + 2} y={y} width={gw - 4} height={gh} class="l" />
+        <text x={x + 10} y={y + 18} class="s">GPC {g + 1}</text>
+        {range(die.tpcs).map((t) => { const off = die.off[g]?.includes(t); return [0, 1].map((s) => <rect x={x + 8 + t * tw + 1} y={y + 28 + s * 68} width={tw - 2} height="62" class={off ? 'hatch' : 'l on'} fill={off ? `url(#h-${layer.id})` : undefined}><title>{`GPC ${g + 1}, TPC ${t + 1}, SM ${s + 1}: ${off ? 'off' : 'on'}`}</title></rect>); })}
+      </g>; })}
+    </g>}
+
+    {d === 'gpc' && <g>
+      <rect x="40" y="20" width="880" height="420" class="l h" />
+      <rect x="60" y="40" width="840" height="50" class="l f" /><text x="480" y="71" class="m">Raster engine: which pixels does the triangle cover?</text>
+      {range(6).map((i) => <g><rect x={60 + i * 141} y="110" width="135" height="230" class="l" /><text x={127 + i * 141} y="132" class="m s">TPC {i + 1}</text>
+        <rect x={68 + i * 141} y="144" width="119" height="34" class="l" /><text x={127 + i * 141} y="166" class="m s">PolyMorph</text>
+        {[0, 1].map((s) => <g><rect x={68 + i * 141} y={186 + s * 74} width="119" height="66" class="l on" /><text x={127 + i * 141} y={224 + s * 74} class="m s">SM</text></g>)}</g>)}
+      {[0, 1].map((p) => <g><rect x={60 + p * 423} y="360" width="417" height="60" class="l f" />{range(8).map((i) => <rect x={150 + p * 423 + i * 39} y="372" width="32" height="36" class="l on" />)}<text x={74 + p * 423} y="395">ROPs</text></g>)}
+    </g>}
+
+    {d === 'sm' && <g>
+      <rect x="40" y="14" width="880" height="432" class="l h" />
+      {range(4).map((i) => { const x = 56 + i * 214, e = layer.sm.extra; return <g>
+        <rect x={x} y="30" width="206" height="284" class="l" />
+        <rect x={x + 10} y="40" width="186" height="34" class="l" /><text x={x + 103} y="62" class="m s">Scheduler and dispatch</text>
+        <rect x={x + 10} y="80" width="186" height="34" class="l f" /><text x={x + 103} y="102" class="m s">64 KB register file</text>
+        {range(32).map((k) => <rect x={x + 10 + (k % 16) * 11.7} y={122 + Math.floor(k / 16) * 18} width="9.500" height="15" class="l on" />)}
+        <text x={x + 103} y="176" class="m s">{layer.sm.alu}</text><text x={x + 103} y="193" class="m s mu">{layer.sm.aluNote}</text>
+        {e && <g><rect x={x + 10} y="202" width="186" height="26" class="l" /><text x={x + 103} y="220" class="m s">{e}</text></g>}
+        <rect x={x + 10} y={e ? 234 : 204} width="186" height={e ? 34 : 60} class="solid" /><text x={x + 103} y={e ? 256 : 239} class="m s inv">Tensor core</text>
+        <text x={x + 103} y="296" class="m s">{layer.sm.ls}</text></g>; })}
+      <rect x="56" y="326" width="848" height="40" class="l f" /><text x="480" y="351" class="m">{layer.sm.l1}</text>
+      <rect x="56" y="378" width={layer.sm.rt ? 418 : 848} height="54" class="l" /><text x={layer.sm.rt ? 265 : 480} y="410" class="m">{layer.sm.tex}</text>
+      {layer.sm.rt && <g><rect x="486" y="378" width="418" height="54" class="solid" /><text x="695" y="410" class="m inv">{layer.sm.rt}</text></g>}
+    </g>}
+
+    {d === 'gates' && <g>
+      <text x="40" y="40">Inverter: 2 transistors</text>
+      <path d="M150 80V120M150 200V250M150 330V370M110 80H190M110 370H190" class="l h" />
+      <rect x="120" y="120" width="60" height="80" class="l f" /><text x="150" y="165" class="m s">PMOS</text><rect x="120" y="250" width="60" height="80" class="l" /><text x="150" y="295" class="m s">NMOS</text>
+      <path d="M120 160H80V290H120M80 225H40M150 225H260" class="l" /><text x="40" y="215" class="s">In</text><text x="236" y="215" class="s">Out</text><text x="200" y="85" class="s">Power</text><text x="200" y="375" class="s">Ground</text>
+      <text x="340" y="40">NAND: 4 transistors</text>
+      <path d="M380 80H560M400 80V120M520 80V120M400 190V215H520V190M460 215V240M460 300V312M460 372V390M420 390H500" class="l h" />
+      <rect x="370" y="120" width="60" height="70" class="l f" /><rect x="490" y="120" width="60" height="70" class="l f" /><rect x="430" y="240" width="60" height="60" class="l" /><rect x="430" y="312" width="60" height="60" class="l" />
+      <text x="400" y="160" class="m s">P, A</text><text x="520" y="160" class="m s">P, B</text><text x="460" y="275" class="m s">N, A</text><text x="460" y="347" class="m s">N, B</text>
+      <path d="M520 215H600" class="l" /><text x="574" y="205" class="s">Out</text><text x="340" y="428" class="s">Output is 0 only when A and B are both 1</text>
+      <text x="680" y="40">SRAM bit: 6 transistors</text>
+      <path d="M690 80V370M910 80V370" class="l" /><path d="M690 100H910M732 100V212M868 100V212" class="l2" /><text x="800" y="92" class="m s">Word line</text>
+      <path d="M690 230H712M752 230H770M830 230H848M888 230H910" class="l h" /><rect x="712" y="212" width="40" height="36" class="l" /><rect x="848" y="212" width="40" height="36" class="l" /><text x="732" y="235" class="m s">Door</text><text x="868" y="235" class="m s">Door</text>
+      <path d="M770 180L820 200L770 220ZM830 240L780 260L830 280Z" class="l f" /><path d="M770 200H762V260H780M820 200H838V260H830M762 230H770M838 230H830" class="l" />
+      <text x="800" y="318" class="m s">Two inverters hold</text><text x="800" y="336" class="m s">each other in place</text><text x="690" y="392" class="m s">Bit line</text><text x="910" y="392" class="m s">Bit line</text>
+    </g>}
+
+    {d === 'finfet' && <g>
+      <path d="M80 380L420 380L520 320L180 320Z" class="l" /><path d="M80 380V430H420V380M420 430L520 370V320" class="l" /><text x="250" y="412" class="m">Silicon</text>
+      {[0, 1, 2].map((i) => <path d={`M${130 + i * 95} 372V262H${156 + i * 95}V372ZM${130 + i * 95} 262L${222 + i * 95} 206H${248 + i * 95}L${156 + i * 95} 262M${248 + i * 95} 206V318L${156 + i * 95} 372`} class="l h fp" />)}
+      <path d="M112 352L112 226H400V352ZM112 226L142 208H430L400 226M430 208V334L400 352" class="l h f" fill-opacity=".88" /><text x="256" y="296" class="m">Gate, wrapped over the fins</text>
+      <text x="452" y="186">Source</text><path d="M446 190L400 212" class="l2" /><text x="24" y="250">Drain</text><path d="M66 256L128 300" class="l2" />
+      <text x="600" y="40">Wiring above, thin to thick</text>
+      {range(6).map((i) => { const w = 10 + (5 - i) * 9, y = 60 + i * 56; return range(Math.floor(280 / (w * 2))).map((k) => <rect x={600 + k * w * 2} y={y} width={w} height={Math.min(34, 14 + (5 - i) * 4)} class="l f" />); })}
+      {range(5).map((i) => <path d={`M605 ${94 + i * 56}V${116 + i * 56}`} class="l h" />)}
+      <path d="M590 402H890" class="l h" /><text x="600" y="430">Transistors</text>
+    </g>}
+
+    {d === 'rack' && <g>
+      <rect x="70" y="20" width="320" height="420" class="l h" />
+      <rect x="86" y="32" width="288" height="26" class="l" /><text x="230" y="50" class="m s">Switching and management</text>
+      {range(4).map((i) => <g><rect x="86" y={68 + i * 91} width="288" height="82" class="l f" /><text x="98" y={90 + i * 91} class="s">DGX H100, 8 GPUs, up to 10.2 kW</text>{range(8).map((k) => <rect x={98 + k * 34} y={102 + i * 91} width="28" height="36" class="l on" />)}<path d={`M374 ${108 + i * 91}H560`} class="l" /></g>)}
+      {range(4).map((i) => <g><rect x="560" y={86 + i * 91} width="120" height="44" class="l" /><text x="620" y={113 + i * 91} class="m s">Leaf switch</text>{range(2).map((s) => <path d={`M680 ${108 + i * 91}L790 ${180 + s * 130}`} class="l2" />)}</g>)}
+      {range(4).map((i) => range(4).map((k) => i !== k && <path d={`M374 ${108 + i * 91}L560 ${108 + k * 91}`} class="l2" />))}
+      {range(2).map((s) => <g><rect x="790" y={156 + s * 130} width="130" height="48" class="l f" /><text x="855" y={185 + s * 130} class="m s">Spine switch</text></g>)}
+    </g>}
+
+    {d === 'dgx' && <g>
+      <rect x="30" y="16" width="900" height="430" class="l h" />
+      {[0, 1].map((i) => <g><rect x={150 + i * 430} y="36" width="230" height="56" class="l f" /><text x={265 + i * 430} y="60" class="m">CPU {i + 1}</text><text x={265 + i * 430} y="80" class="m s">56 cores, half of the 2 TB</text>{range(4).map((k) => <path d={`M${265 + i * 430} 92L${100 + (i * 4 + k) * 109} 146`} class="l" />)}</g>)}
+      <path d="M380 64H580" class="l h" />
+      {range(8).map((i) => <g><rect x={52 + i * 109} y="146" width="94" height="38" class="l" /><text x={99 + i * 109} y="170" class="m s">400 Gb/s NIC</text><path d={`M${99 + i * 109} 184V212`} class="l h" /><rect x={52 + i * 109} y="212" width="94" height="56" class="solid" /><text x={99 + i * 109} y="245" class="m inv">GPU {i + 1}</text><path d={`M${99 + i * 109} 268V300`} class="l h" /></g>)}
+      <rect x="52" y="300" width="857" height="40" class="l f" /><text x="480" y="326" class="m">4 NVSwitch chips</text>
+      {range(6).map((i) => <g><rect x={52 + i * 144} y="372" width="137" height="50" class="l" /><text x={120 + i * 144} y="402" class="m s">3.3 kW supply</text></g>)}
+    </g>}
+
+    {d === 'nvlink' && <g>
+      {range(8).map((i) => range(4).map((s) => <path d={`M${95 + i * 110} 110L${180 + s * 200} 330`} class="l2" />))}
+      {range(8).map((i) => <g><rect x={50 + i * 110} y="54" width="90" height="56" class="solid" /><text x={95 + i * 110} y="88" class="m inv">GPU {i + 1}</text></g>)}
+      {range(4).map((s) => <path d={`M95 110L${180 + s * 200} 330`} class="l h" />)}
+      {range(4).map((s) => <g><rect x={110 + s * 200} y="330" width="140" height="56" class="l f" /><text x={180 + s * 200} y="363" class="m">NVSwitch {s + 1}</text></g>)}
+      <text x="50" y="34">The bold lines show GPU 1: 900 GB/s in total across all four</text><text x="50" y="428">Any two GPUs are one switch apart</text>
+    </g>}
+
+    {d === 'sxm' && <g>
+      <rect x="180" y="16" width="600" height="420" class="l h" />
+      <rect x="370" y="116" width="220" height="220" class="l" /><rect x="430" y="156" width="100" height="140" class="solid" /><text x="480" y="230" class="m inv">GH100</text>
+      {range(6).map((i) => <g><rect x={i < 3 ? 382 : 538} y={134 + (i % 3) * 62} width="40" height="54" class={i === 5 ? 'hatch' : 'l f'} fill={i === 5 ? `url(#h-${layer.id})` : undefined} /></g>)}
+      <text x="480" y="108" class="m s">CoWoS package</text>
+      {range(8).map((i) => <g><rect x="214" y={40 + i * 46} width="46" height="38" class="l f" /><rect x="268" y={44 + i * 46} width="24" height="30" class="l" /><rect x="700" y={40 + i * 46} width="46" height="38" class="l f" /><rect x="668" y={44 + i * 46} width="24" height="30" class="l" /></g>)}
+      <rect x="330" y="372" width="300" height="42" class="l" stroke-dasharray="6 5" /><text x="480" y="398" class="m s">Connectors underneath</text>
+      <text x="20" y="60">Inductors</text><path d="M100 56H212" class="l2" /><text x="20" y="150">Power stages</text><path d="M124 146H150V104H266" class="l2" />
+      <text x="800" y="150">Five memory</text><text x="800" y="170">stacks and one</text><text x="800" y="190">dummy (hatched)</text><path d="M796 164H760V180H580" class="l2" />
+      <text x="800" y="380">Power, NVLink</text><text x="800" y="400">and PCI Express</text><path d="M796 392H632" class="l2" />
+    </g>}
+
+    {d === 'hbm' && <g>
+      {range(8).map((i) => <g><rect x="120" y={60 + i * 26} width="260" height="22" class="l f" /><text x="104" y={76 + i * 26} class="e s">DRAM {8 - i}</text></g>)}
+      <rect x="120" y="268" width="260" height="34" class="l h" /><text x="104" y="290" class="e s">Base die</text>
+      {range(11).map((i) => <path d={`M${190 + i * 12} 60V302`} class="l" />)}<text x="250" y="44" class="m">Vias run through every layer</text>
+      <rect x="560" y="170" width="300" height="132" class="solid" /><text x="710" y="242" class="m inv">GH100 GPU</text>
+      <rect x="60" y="314" width="840" height="50" class="l" /><text x="76" y="396">Silicon interposer</text>
+      {range(5).map((i) => <path d={`M${330 - i * 14} 302V${322 + i * 8}H${600 + i * 14}V302`} class="l" />)}
+      <text x="470" y="290" class="m s">1,024 wires</text><text x="470" y="396" class="m s">A few millimetres</text>
+    </g>}
+
+    {d === 'matmul' && <g>
+      {[[60, 'Inputs'], [360, 'Weights'], [660, 'Results']].map(([x, t], m) => <g><text x={x} y="60">{t}</text>{range(16).map((i) => { const r = Math.floor(i / 4), c = i % 4; const on = m === 0 ? r === 1 : m === 1 ? c === 2 : r === 1 && c === 2; return <rect x={x + c * 56} y={80 + r * 56} width="50" height="50" class={on ? 'solid' : 'l'} />; })}</g>)}
+      <text x="320" y="196" class="m h1s">×</text><text x="620" y="196" class="m h1s">=</text>
+      <text x="60" y="350">Multiply the four pairs, then add them together to get one result.</text>
+      <text x="60" y="378">The same row is reused for every column, so it only has to be loaded once.</text>
+      <text x="60" y="406">Sixteen results need 64 multiplications but only 32 numbers read.</text>
+    </g>}
+  </svg>
+  </div>
+  <figcaption>{captions[d]}{d === 'die' && ' Memory interfaces run down both sides. Hatched blocks are unused. Hover over a block for its name.'}</figcaption>
+</figure>

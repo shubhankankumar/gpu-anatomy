@@ -1,0 +1,80 @@
+---
+import { scenes, hint } from '../three/scenes.js';
+const { model, name, poster } = Astro.props;
+const all = scenes(model), first = all.find((s) => s.id === 'board');
+---
+<div class="viewer" data-model={JSON.stringify(model)} data-state="waiting">
+  <div class="v-scenes" role="group" aria-label="Choose how deep to look">
+    {all.map((s) => <button type="button" data-id={s.id} aria-pressed={String(s === first)}>{s.title}</button>)}
+  </div>
+  <div class="v-main">
+    <div class="v-stage">
+      <img class="v-poster" src={poster} width="960" height="600" alt={`3D model of the ${name}, partly pulled apart`} loading="lazy" />
+      <button type="button" class="btn btn--primary v-start">Turn it in 3D</button>
+      <p class="v-name" aria-hidden="true"></p>
+      <p class="v-failed">This browser could not start the 3D view. The written teardown below covers the same parts.</p>
+    </div>
+    <div class="v-tools">
+      <label><span>Pull apart</span><input class="v-explode" type="range" min="0" max="1" step="0.01" value="0.6" /></label>
+      <div class="v-buttons">
+        <button type="button" data-act="turn">Turn</button><button type="button" data-act="flip">Underside</button><button type="button" data-act="in">Closer</button><button type="button" data-act="out">Farther</button><button type="button" data-act="reset">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="v-side">
+    <div class="v-panel" aria-live="polite">
+      <h3 tabindex="-1">{first.title}</h3>
+      <p class="v-text">{first.note}</p>
+      <p class="v-basis">{hint}</p>
+      <p class="actions"><button type="button" class="btn btn--primary v-inside" hidden></button><button type="button" class="btn v-clear" hidden>Show everything</button></p>
+    </div>
+    <ul class="v-parts" aria-label="Parts in this view">{first.parts.map((p) => <li><button type="button" data-id={p.id} aria-pressed="false">{p.name}</button></li>)}</ul>
+  </div>
+  <noscript><p>The 3D view needs JavaScript. The written teardown below covers the same parts.</p></noscript>
+</div>
+<script>
+  // three.js is large and holds graphics memory, so it starts when someone reaches for the model. The picture stands in until then.
+  let root = document.querySelector<any>('.viewer'), loading: Promise<void> | undefined;
+  const fresh = root?.cloneNode(true);
+  const load = () => (loading ??= (async () => {
+    const el = root;
+    el.dataset.state = 'loading';
+    try {
+      const { mount } = await import('../three/viewer.js'), pulled = Number(el.querySelector('.v-explode').value);
+      await mount(el); el.viewer?.pull(pulled);
+      el.querySelector('canvas')?.addEventListener('webglcontextlost', () => el === root && release());
+    } catch (err) { console.error(err); el.dataset.state = 'failed'; }
+  })());
+  const arm = () => {
+    const el = root;
+    el.addEventListener('pointerenter', (e: PointerEvent) => { if (e.pointerType === 'mouse') load(); });
+    el.addEventListener('focusin', load);
+    // Presses made before the model is ready are repeated once it is.
+    el.addEventListener('click', async (e: MouseEvent) => {
+      if (el.dataset.state === 'ready' || el.dataset.state === 'failed') return;
+      const b = (e.target as Element).closest<HTMLElement>('button');
+      await load();
+      if (!b || !el.viewer) return;
+      if (b.dataset.act) b.click(); else if (b.dataset.id) el.querySelector(`.${b.closest('.v-parts') ? 'v-parts' : 'v-scenes'} [data-id="${b.dataset.id}"]`)?.click();
+    });
+    away.observe(el);
+  };
+  // Give the graphics memory back and show the picture again.
+  const release = () => {
+    if (!root?.viewer) return;
+    const old = root; away.unobserve(old);
+    root = fresh.cloneNode(true); loading = undefined; old.replaceWith(root); arm();
+    old.viewer.stop();
+  };
+  // When the reader is more than a screen away, or has had the tab in the background for a minute.
+  const away = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting && !root.contains(document.activeElement)) release();
+  }, { rootMargin: '100% 0px' });
+  let hidden = 0;
+  document.addEventListener('visibilitychange', () => { clearTimeout(hidden); if (document.hidden) hidden = window.setTimeout(release, 60000); });
+  if (root) arm();
+  document.addEventListener('click', async (e) => {
+    const id = (e.target as Element).closest<HTMLElement>('[data-scene]')?.dataset.scene;
+    if (id) { await load(); root.viewer?.open(id); }
+  });
+</script>

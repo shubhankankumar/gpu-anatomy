@@ -1,0 +1,25 @@
+---
+const { gpu } = Astro.props;
+---
+<div class="hot">
+  <div class="hot-photo">
+    <img src="/photos/4090-board-crop.avif" width="1420" height="920" alt="Bare RTX 4090 Founders Edition circuit board, front side" loading="lazy" />
+    {gpu.hotspots.map((h, i) => <a class="pin" href={`#part-${i + 1}`} aria-label={`${i + 1}: ${h.t}`}>{i + 1}</a>)}
+  </div>
+  <ol class="parts">
+    {gpu.hotspots.map((h, i) => <li id={`part-${i + 1}`}><h4>{h.t}</h4><p>{h.d}</p><a href={`#${h.to}`}>{h.to === 'board' ? 'About this board' : `Go to ${gpu.layers.find((l) => l.id === h.to).title.toLowerCase()}`}</a></li>)}
+  </ol>
+</div>
+<script>
+  const pins = [...document.querySelectorAll<HTMLAnchorElement>('.pin')];
+  const parts = [...document.querySelectorAll<HTMLElement>('.parts > li')];
+  const pick = (n: number) => {
+    pins.forEach((p, i) => (i === n ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
+    parts.forEach((p, i) => { p.hidden = i !== n; });
+  };
+  if (pins.length) {
+    parts[0].parentElement!.setAttribute('aria-live', 'polite');
+    pins.forEach((p, i) => p.addEventListener('click', (e) => { e.preventDefault(); pick(i); }));
+    pick(0);
+  }
+</script>

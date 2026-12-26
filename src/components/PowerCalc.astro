@@ -1,0 +1,29 @@
+---
+const { calc: c } = Astro.props;
+---
+<form class="calc" data-vin={c.vin} data-phases={c.phases}>
+  <h3>Try it: how much current?</h3>
+  <label for="calc-w">Power to the chip <output id="out-w">{c.watts} W</output></label>
+  <input id="calc-w" type="range" min="50" max={c.max} step="10" value={c.watts} />
+  <label for="calc-v">Chip voltage <output id="out-v">{c.volts.toFixed(2)} V</output></label>
+  <input id="calc-v" type="range" min="0.7" max="1.1" step="0.01" value={c.volts} />
+  <dl aria-live="polite">
+    <div><dt>Into the chip</dt><dd id="out-a">{Math.round(c.watts / c.volts)} A</dd></div>
+    <div><dt>Through each of {c.phases} inductors</dt><dd id="out-p">{(c.watts / c.volts / c.phases).toFixed(1)} A</dd></div>
+    <div><dt>In the {c.vin} V supply</dt><dd id="out-i">{(c.watts / c.vin).toFixed(1)} A</dd></div>
+  </dl>
+  <p>Ignores converter losses. The chip voltage{c.vin === 48 ? ' and 48 V supply are assumptions' : ' is an assumption'}; real values change from moment to moment.</p>
+</form>
+<script>
+  const f = document.querySelector<HTMLFormElement>('.calc');
+  if (f) {
+    const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+    f.addEventListener('submit', (e) => e.preventDefault());
+    f.addEventListener('input', () => {
+      const w = +el('calc-w').value, v = +el('calc-v').value, a = w / v;
+      el('out-w').textContent = `${w} W`; el('out-v').textContent = `${v.toFixed(2)} V`;
+      el('out-a').textContent = `${Math.round(a)} A`; el('out-p').textContent = `${(a / +f.dataset.phases!).toFixed(1)} A`;
+      el('out-i').textContent = `${(w / +f.dataset.vin!).toFixed(1)} A`;
+    });
+  }
+</script>

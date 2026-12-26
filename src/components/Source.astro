@@ -1,0 +1,6 @@
+---
+import { sources, kinds } from '../data/sources.js';
+const { src, kind } = Astro.props;
+const s = sources[src];
+---
+{s ? <a class="src" href={s.url} title={s.name}>{kinds[s.kind]}</a> : kind && <span class="src">{kinds[kind]}</span>}

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { legacy } from '../data/legacy.js';
+import { sources } from '../data/sources.js';
+---
+<Base title="Older NVIDIA GPUs" description="Older, discontinued and niche NVIDIA GPUs, with the key facts for each.">
+  <section class="container intro">
+    <h1>Older GPUs</h1>
+    <p class="lead">Discontinued, replaced or made in small numbers. Key facts only.</p>
+  </section>
+  <div class="container legacy">
+    {legacy.map(([era, text, rows]) => <section class="group"><h2>{era}</h2><p>{text}</p>
+      <table class="old"><thead><tr><th scope="col">Product</th><th scope="col">Year</th><th scope="col">Chip</th><th scope="col">Transistors</th><th scope="col">Memory</th><th scope="col">Power</th><th scope="col">Why it matters</th></tr></thead>
+        <tbody>{rows.map(([name, year, chip, tr, mem, watts, line]) => <tr><th scope="row">{name}</th><td data-k="Year">{year}</td><td data-k="Chip">{chip}</td><td data-k="Transistors">{tr ?? 'Not listed'}</td><td data-k="Memory">{mem}</td><td data-k="Power">{watts ?? 'Not listed'}</td><td>{line}</td></tr>)}</tbody></table>
+    </section>)}
+    <p class="more">Figures come from <a href={sources.wiki.url}>Wikipedia’s list of NVIDIA GPUs</a>, used under CC BY-SA 4.0. NVIDIA does not publish sales for each model, so which products belong on this page is our own judgement.</p>
+  </div>
+</Base>
