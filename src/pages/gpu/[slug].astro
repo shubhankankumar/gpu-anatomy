@@ -12,7 +12,7 @@ import { gpus, groups } from '../../data/gpus.js';
 import { title, description, summary, questions, family, facts, short } from '../../data/summary.js';
 import { relatedComparisons } from '../../data/comparisons.js';
 import { guidesFor } from '../../data/guides.js';
-import { SITE, UPDATED, abs } from '../../data/site.js';
+import { SITE, UPDATED, PUBLISHED, changed, abs } from '../../data/site.js';
 import { sources, kinds } from '../../data/sources.js';
 export const getStaticPaths = () => gpus.map((gpu) => ({ params: { slug: gpu.slug }, props: { gpu } }));
 const { gpu } = Astro.props;
@@ -27,19 +27,19 @@ const related = [
 ].filter(([, links]) => links.length);
 const checked = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const jsonLd = [
-  { '@type': 'TechArticle', '@id': `${url}#article`, headline: title(gpu), description: glance, url, mainEntityOfPage: url, inLanguage: 'en', dateModified: UPDATED, image: abs(`/og/${gpu.slug}.jpg`),
+  { '@type': 'TechArticle', '@id': `${url}#article`, headline: title(gpu), description: glance, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: PUBLISHED, dateModified: changed(path), image: abs(`/og/${gpu.slug}.jpg`),
     author: { '@id': `${SITE}/#org` }, publisher: { '@id': `${SITE}/#org` }, isPartOf: { '@id': `${SITE}/#site` },
     about: { '@type': 'Thing', '@id': `${url}#gpu`, name: `NVIDIA ${gpu.name}` } },
   ...(gpu.gallery ?? []).map((g) => { const p = photos[g.img]; return { '@type': 'ImageObject', contentUrl: abs(`/photos/${g.img}.avif`), name: `${gpu.name}: ${g.label}`, caption: g.cap, creditText: p.author, creator: { '@type': 'Person', name: p.author }, license: p.licenseUrl, acquireLicensePage: p.page }; }),
 ];
 ---
-<Base title={title(gpu)} description={description(gpu)} type="article" image={`/og/${gpu.slug}.jpg`} imageAlt={`NVIDIA ${gpu.name}`} crumbs={[[gpu.group, `/#${groups.find(([name]) => name === gpu.group)[1]}`], [gpu.name, path]]} jsonLd={jsonLd}>
+<Base title={title(gpu)} description={description(gpu)} type="article" image={`/og/${gpu.slug}.jpg`} imageAlt={`NVIDIA ${gpu.name}`} crumbs={[[gpu.group, `/series/${groups.find(([name]) => name === gpu.group)[1]}/`], [gpu.name, path]]} jsonLd={jsonLd}>
   <section class="container product">
     <div class="product-head">
       <div><h1 class="display-s">{gpu.name}</h1><p class="lead">{gpu.tagline}</p></div>
       <p class="actions"><a class="btn btn--primary" href="#model">Take it apart in 3D</a><a class="btn" href="#teardown">Read the teardown</a><a class="btn" href="#specs">See the specs</a></p>
     </div>
-    {gpu.gallery ? <Gallery gpu={gpu} /> : <div id="model"><Viewer model={gpu.model} name={gpu.name} poster={poster} /><p class="photo-note">We found no openly licensed photo of this product, so the 3D model takes its place. Drag to turn it, and choose any part to learn what it does.</p></div>}
+    {gpu.gallery ? <Gallery gpu={gpu} /> : <div id="model"><h2>Take it apart</h2><Viewer model={gpu.model} name={gpu.name} poster={poster} eager /><p class="photo-note">We found no openly licensed photo of this product, so the 3D model takes its place. Drag to turn it, and choose any part to learn what it does.</p></div>}
     <div class="glance">
       <h2>At a glance</h2>
       <div><p class="lead">{glance}</p><p class="checked">Facts last checked <time datetime={UPDATED}>{checked}</time>.</p></div>

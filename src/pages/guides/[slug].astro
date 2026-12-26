@@ -4,7 +4,7 @@ import '../../styles/guides.css';
 import { gpus } from '../../data/gpus.js';
 import { guides, guideBySlug } from '../../data/guides.js';
 import { sources, kinds } from '../../data/sources.js';
-import { SITE, NAME, UPDATED, abs } from '../../data/site.js';
+import { SITE, NAME, UPDATED, PUBLISHED, changed, abs } from '../../data/site.js';
 export const getStaticPaths = () => guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
 const { guide } = Astro.props;
 const shown = guide.gpus.slice(0, 4).map((slug) => gpus.find((g) => g.slug === slug));
@@ -12,11 +12,11 @@ const id = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 const url = abs(`/guides/${guide.slug}/`), org = { '@id': `${SITE}/#org` };
 const date = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const article = {
-  '@type': 'TechArticle', '@id': `${url}#article`, headline: guide.h1, description: guide.description, url, mainEntityOfPage: url, image: abs('/og/guides.jpg'), inLanguage: 'en',
-  dateModified: UPDATED, author: org, publisher: org, about: shown.map((g) => ({ '@type': 'Thing', name: g.name, url: abs(`/gpu/${g.slug}/`) })), citation: guide.sources.map((s) => sources[s].url),
+  '@type': 'TechArticle', '@id': `${url}#article`, headline: guide.h1, description: guide.description, url, mainEntityOfPage: url, image: abs(`/og/guide-${guide.slug}.jpg`), inLanguage: 'en',
+  datePublished: PUBLISHED, dateModified: changed(`/guides/${guide.slug}/`), author: org, publisher: org, about: shown.map((g) => ({ '@type': 'Thing', name: g.name, url: abs(`/gpu/${g.slug}/`) })), citation: guide.sources.map((s) => sources[s].url),
 };
 ---
-<Base title={guide.title} description={guide.description} image="/og/guides.jpg" imageAlt="GPU Anatomy guides" type="article" crumbs={[['Guides', '/guides/'], [guide.h1, `/guides/${guide.slug}/`]]} jsonLd={[article]}>
+<Base title={guide.title} description={guide.description} image={`/og/guide-${guide.slug}.jpg`} imageAlt={guide.h1} type="article" crumbs={[['Guides', '/guides/'], [guide.h1, `/guides/${guide.slug}/`]]} jsonLd={[article]}>
   <section class="container intro">
     <h1 class="display-s">{guide.h1}</h1>
     <p class="lead" set:html={guide.lead} />

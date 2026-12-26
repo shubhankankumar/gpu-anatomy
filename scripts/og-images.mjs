@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { gpus } from '../src/data/gpus.js';
+import { comparisons } from '../src/data/comparisons.js';
+import { guides } from '../src/data/guides.js';
 import { legacy } from '../src/data/legacy.js';
 import { NAME, SITE } from '../src/data/site.js';
 
@@ -88,6 +90,15 @@ const site = ['Website', new URL(SITE).host];
 await draw('home', 'NVIDIA GPUs, taken apart', [['3D teardowns', `${gpus.length} products`], ['Down to', 'One transistor'], site], [await model('rtx-5090', full)]);
 await draw('compare', 'Compare NVIDIA GPUs', [['Side by side', 'Full specifications'], site], [
   await model('rtx-5090', { ...full, h: 275 }), await model('rtx-5080', { ...full, y: 320, h: 275 })]);
+// The RTX 4090 board is adapted from a CC BY photo, so every picture that shows it needs the credit.
+const credit = async (slugs) => {
+  if (!slugs.includes('rtx-4090')) return [];
+  const p = photos['4090-board'], t = await text(`Board image adapted from a photo by ${p.author}, ${p.license}`, { font: BODY, size: 16, color: STAGE_INK, width: 660 });
+  return [at(t, W - 20 - t.w, H - 16 - t.h)];
+};
+for (const c of comparisons) await draw(`compare-${c.slug}`, c.name, [[`${c.a.name} memory`, c.a.mem], [`${c.b.name} memory`, c.b.mem], site], [
+  await model(c.a.slug, { ...full, h: 275 }), await model(c.b.slug, { ...full, y: 320, h: 275 }), ...await credit([c.a.slug, c.b.slug])]);
+for (const g of guides) await draw(`guide-${g.slug}`, g.h1, [site], [await model(g.gpus[0], full), ...await credit([g.gpus[0]])]);
 await draw('specs', 'NVIDIA GPU specifications', [['In one table', `${gpus.length} products`], site], await list(['rtx-5090', 'rtx-5070-ti', 'rtx-pro-6000-blackwell', 'b300', 'jetson-thor'].map((s) => [bySlug(s).name, bySlug(s).cardLine])));
 await draw('guides', 'NVIDIA GPU guides', [['Explained from', 'First principles'], site], [await model('h100', full)]);
 await draw('legacy', 'Older NVIDIA GPUs', [['Key facts', `${old.length} products`], ['Years', `${old[0][1]} to ${old.at(-1)[1]}`], site], await list([0, 1, 2, 3, 4].map((i) => old[Math.round(i * (old.length - 1) / 4)]).map(([name, year, , transistors, memory]) => [name, [year, transistors && `${transistors} transistors`, memory].filter(Boolean).join(', ')])));

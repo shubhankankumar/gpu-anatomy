@@ -72,6 +72,7 @@ export const families = [
   ['Laptop against desktop', 'laptops', 'A laptop GPU can share a name with a desktop card and hold a different chip.'],
   ['RTX 50 against RTX 40', 'new-or-old', 'Is the new generation a different chip, or the same amount of silicon with faster memory?'],
   ['Within the RTX 50 series', 'rtx-50', 'Which cards share a chip, and what is switched off in the cheaper one.'],
+  ['Within the RTX 40 series', 'rtx-40', 'What a SUPER or Ti version adds, and what stays the same.'],
   ['Workstations', 'workstations', 'What a professional card adds to the gaming card built on the same silicon.'],
   ['Data center', 'data-center', 'Memory, number formats and power, from one 72 W card to the Rubin generation.'],
   ['Robots and desktop AI', 'robots', 'Machines where the CPU and GPU share one memory.'],
@@ -294,6 +295,84 @@ const pairs = {
         [`Is ${same('mem')} enough?`, `It depends on the game and its settings, and the limit is the same for both cards. The RTX 5060 can read its memory faster, but it cannot hold more. If you expect to need more, look at the 16 GB version of the RTX 5060 Ti.`],
         ['Does the RTX 5060 need a PCI Express Gen 5 motherboard?', `No. PCI Express works across generations, at the speed of the slower side. Both cards use eight lanes, so each has half the connection of a card with sixteen in the same slot.`],
       ] })],
+    ['rtx-5080', 'rtx-4080', ({ a, b, up, same }) => ({
+      description: `RTX 5080 vs RTX 4080: ${up('cores')} more CUDA cores and ${up('bw')} more memory bandwidth, with the same ${same('mem')}. Chips and memory compared.`,
+      verdict: `The RTX 5080 is ahead of the RTX 4080 everywhere except capacity. It has ${up('cores')} more CUDA cores, ${up('fp32')} more peak FP32 and ${up('bw')} more memory bandwidth. Both cards hold ${same('mem')}, so an RTX 4080 owner gains speed but no room for larger work.`,
+      differs: [
+        `The RTX 5080 has every one of its ${a.active} processors switched on. The RTX 4080 has ${b.active} of ${b.allSms}. The dies are almost the same size, ${a.area} and ${b.area}, so part of the gain is simply that nothing is disabled.`,
+        `Memory is the larger step. Both use a ${same('bus')} bus with ${same('l2')} of cache behind it. GDDR7 at ${a.rate} takes the RTX 5080 to ${a.bw}, and GDDR6X at ${b.rate} leaves the RTX 4080 at ${b.bw}.`,
+        `The limit on power rises too, from ${b.power} to ${a.power}. For each watt of that limit the peak FP32 rate is nearly unchanged: ${a.perWatt} against ${b.perWatt}. Both generations are made on the same TSMC process.`,
+      ],
+      suits: [`People buying new, and people whose work waits for memory, such as local language models.`, `People who already own one, or find one used at a good price. It holds the same models and the same textures.`],
+      qa: [
+        ['Is it worth upgrading from an RTX 4080 to an RTX 5080?', `For capacity, no, because both have ${same('mem')}. The gain on paper is ${up('fp32')} in arithmetic and ${up('bw')} in bandwidth. We publish specifications and not frame rates, so check a test of the games you play.`],
+        ['Does the RTX 5080 need a bigger power supply than the RTX 4080?', `Its limit is ${up('power')} higher, ${a.power} against ${b.power}. A supply chosen with some room to spare for the RTX 4080 may be enough, but check the figure that the card maker recommends.`],
+      ] })],
+    ['rtx-5070-ti', 'rtx-4090', ({ a, b, down, upB }) => ({
+      description: `RTX 5070 Ti vs RTX 4090: ${down('cores')} fewer CUDA cores and ${a.mem}, not ${b.mem}, but only ${down('bw')} less bandwidth and ${down('power')} less power.`,
+      verdict: `The RTX 4090 is far ahead of the RTX 5070 Ti in processors and capacity. It has ${upB('cores')} more CUDA cores, and ${b.mem} of memory against ${a.mem}. The RTX 5070 Ti comes close in one place, memory bandwidth, where it is ${down('bw')} behind. It does that with a power limit ${down('power')} lower.`,
+      differs: [
+        `This is a third-tier card of one generation against the top card of the last. The RTX 5070 Ti uses ${a.active} processors on a ${a.area} die. The RTX 4090 uses ${b.active} on ${b.area}.`,
+        `The bandwidth is close because GDDR7 is quick. A ${a.bus} bus at ${a.rate} gives ${a.bw}, and the ${b.bus} bus of the RTX 4090 at ${b.rate} gives ${b.bw}. With fewer processors to feed, each one on the RTX 5070 Ti gets ${a.perSm}, against ${b.perSm}.`,
+        `The newer card can calculate in FP4, which stores a model in half the space of FP8. That narrows the gap in capacity for software that supports it. It does not close it, because the RTX 4090 can also store small formats and has more room.`,
+      ],
+      suits: [`People who want a new card with a moderate power draw, for games and for models that fit in ${a.mem}.`, `People who need ${b.mem}, or the highest arithmetic rate of the two, and can supply ${b.power}.`],
+      qa: [
+        ['Is the RTX 5070 Ti as fast as an RTX 4090?', `Not in its hardware figures. Its peak FP32 rate is ${a.fp32} against ${b.fp32}, or ${down('fp32')} lower. Frames that software generates are a separate matter, and are not counted in these figures.`],
+        ['Which is better for local AI, the RTX 5070 Ti or the RTX 4090?', `The RTX 4090, if the model needs more than ${a.mem}. For a smaller model and one user, memory bandwidth sets the upper limit, and there the two are only ${down('bw')} apart.`],
+      ] })],
+    ['rtx-5070-ti', 'rtx-4080', ({ a, b, down, up, same }) => ({
+      description: `RTX 5070 Ti vs RTX 4080: ${same('mem')} on both. The older card has slightly more cores, the newer one ${up('bw')} more bandwidth. Which to pick.`,
+      verdict: `The RTX 5070 Ti and the RTX 4080 are near equals that trade places. The RTX 4080 has the higher peak arithmetic, because the RTX 5070 Ti has ${down('cores')} fewer CUDA cores. The RTX 5070 Ti has ${up('bw')} more memory bandwidth and a slightly lower power limit. Both have ${same('mem')}.`,
+      differs: [
+        `Both cards are cut-down versions of the second chip in their generation. The RTX 5070 Ti runs ${a.active} of ${a.allSms} processors, and the RTX 4080 runs ${b.active} of ${b.allSms}. The RTX 5070 Ti also loses a quarter of its cache, ${a.l2} against ${b.l2}.`,
+        `Faster memory makes up for some of that. Each processor on the RTX 5070 Ti has ${a.perSm} of bandwidth, against ${b.perSm} on the RTX 4080. Work that misses the cache often should suit the newer card.`,
+        `On paper the RTX 4080 leads in peak FP32, ${b.fp32} against ${a.fp32}. The RTX 5070 Ti adds FP4 in its tensor cores and a PCI Express Gen 5 link.`,
+      ],
+      suits: [`People buying new. It has the faster memory, the newer cores and the lower limit of ${a.power}.`, `People who already own it. Nothing in these specifications makes the RTX 5070 Ti a clear upgrade.`],
+      qa: [
+        ['Is the RTX 5070 Ti an upgrade from the RTX 4080?', `Hardly. Memory capacity is the same and the peak FP32 rate is ${down('fp32')} lower. The gains are in bandwidth and in the newer tensor and ray tracing cores.`],
+        ['Which has more cache, the RTX 5070 Ti or the RTX 4080?', `The RTX 4080, with ${b.l2} of L2 against ${a.l2}. The full chips behind the two cards have the same amount.`],
+      ] })],
+    ['rtx-5070', 'rtx-4080', ({ a, b, down, same }) => ({
+      description: `RTX 5070 vs RTX 4080: ${down('cores')} fewer CUDA cores and ${a.mem} of memory, not ${b.mem}, but nearly the same bandwidth for ${down('power')} less power.`,
+      verdict: `The RTX 4080 is the stronger card. The RTX 5070 has ${down('cores')} fewer CUDA cores and ${a.mem} of memory against ${b.mem}. What it offers in return is almost the same memory bandwidth, only ${down('bw')} lower, with a limit of ${a.power} and not ${b.power}.`,
+      differs: [
+        `The chips are a class apart. The RTX 5070 uses ${a.chip}, a ${a.area} die, and the RTX 4080 uses ${b.chip}, at ${b.area}. Both come from the same ${same('process').replace(/ \(.*/, '')} process, so the larger one simply holds more.`,
+        `The narrower ${a.bus} bus of the RTX 5070 costs capacity more than speed. Its GDDR7 runs at ${a.rate}, which brings ${a.bw} against ${b.bw}. But six channels of 2 GB stop at ${a.mem}, where the eight of the RTX 4080 reach ${b.mem}.`,
+        `Efficiency does not separate them. At the power limit, the RTX 5070 has a peak of ${a.perWatt} for each watt and the RTX 4080 has ${b.perWatt}.`,
+      ],
+      suits: [`People building a smaller or cooler computer, whose games and models fit in ${a.mem}.`, `People who play at high resolutions with large textures, or run models that need ${b.mem}.`],
+      qa: [
+        ['Is the RTX 5070 better than the RTX 4080?', `Not by its specifications. Its peak FP32 rate is ${a.fp32} against ${b.fp32}, and it has less memory. It is newer, supports FP4 and uses less power.`],
+        ['Which older card does the RTX 5070 really replace?', `Look at the bus and the chip size. The RTX 4070 family has the same ${a.bus} bus and the same ${a.mem}, so the RTX 5070 is its successor. The RTX 5080 follows the RTX 4080.`],
+      ] })],
+    ['rtx-5060-ti', 'rtx-4070', ({ a, b, down, upB }) => ({
+      description: `RTX 5060 Ti vs RTX 4070: ${down('cores')} fewer CUDA cores and ${down('bw')} less bandwidth, but a 16 GB version. Which one suits games and AI.`,
+      verdict: `The RTX 4070 is the faster design on paper, and the RTX 5060 Ti can hold more. The RTX 4070 has ${upB('cores')} more CUDA cores and ${upB('bw')} more bandwidth, with ${b.mem} of memory. The RTX 5060 Ti is sold with ${a.mem}. The 16 GB version is the one to consider here, because 8 GB is a step down.`,
+      differs: [
+        `The RTX 5060 Ti uses all ${a.active} processors of ${a.chip}, a ${a.area} die. The RTX 4070 uses ${b.active} of ${b.allSms} on ${b.chip}, which is ${b.area}. Even with a quarter of its processors off, the larger chip has more left.`,
+        `The bus is ${a.bus} on the RTX 5060 Ti and ${b.bus} on the RTX 4070. GDDR7 recovers most of that loss: ${a.bw} against ${b.bw}. A 128-bit bus has four channels, so the card can have 8 GB or 16 GB but not 12 GB.`,
+        `The link to the computer differs as well. The RTX 5060 Ti has eight PCI Express lanes and the RTX 4070 has 16. That matters mainly on older boards, and when a game needs more memory than the card has.`,
+      ],
+      suits: [`People who want 16 GB at a limit of ${a.power}, for local AI or games with large textures.`, `People who value processing speed, and whose games fit in ${b.mem}.`],
+      qa: [
+        ['Is the 16 GB RTX 5060 Ti better for AI than the RTX 4070?', `For models that need more than ${b.mem}, yes, because they fit. For models that fit on both, the RTX 4070 has ${upB('bw')} more bandwidth, while the RTX 5060 Ti supports FP4.`],
+        ['Does the RTX 5060 Ti use less power than the RTX 4070?', `A little. The limits are ${a.power} and ${b.power}, a difference of ${down('power')}.`],
+      ] })],
+    ['rtx-5060', 'rtx-4070', ({ a, b, down, upB }) => ({
+      description: `RTX 5060 vs RTX 4070: ${down('cores')} fewer CUDA cores and ${a.mem} of memory, not ${b.mem}. Newer does not mean bigger. Chips compared.`,
+      verdict: `The RTX 4070 is the better card, although the RTX 5060 is newer. It has ${upB('cores')} more CUDA cores, ${b.mem} of memory against ${a.mem}, and ${upB('bw')} more bandwidth. The RTX 5060 answers with a lower power limit, ${a.power} against ${b.power}.`,
+      differs: [
+        `The first digits of the name give the generation and the last two give the class. A 60 card has a small chip: ${a.chip} at ${a.area}, with ${a.active} processors in use. The 70 card of the generation before has ${b.active} on ${b.chip}, at ${b.area}.`,
+        `Memory capacity is the gap that is hardest to work around. A game or model that needs a little more than ${a.mem} still fits on the RTX 4070. On the RTX 5060 the rest has to cross the PCI Express slot, and that card has only eight lanes.`,
+        `Bandwidth is closer than the bus widths suggest. At ${a.rate}, GDDR7 gives the RTX 5060 ${a.bw} over ${a.bus}. The RTX 4070 has ${b.bw} over ${b.bus}.`,
+      ],
+      suits: [`People with a small case or power supply, who play games that fit in ${a.mem}.`, `Nearly everyone else, if the price is close. Capacity and processors both favour it.`],
+      qa: [
+        ['Should I replace an RTX 4070 with an RTX 5060?', `No. The peak FP32 rate would fall by ${down('fp32')} and the memory from ${b.mem} to ${a.mem}.`],
+        ['What does the RTX 5060 have that the RTX 4070 lacks?', `FP4 in its tensor cores, newer ray tracing cores, a PCI Express Gen 5 link and a power limit ${down('power')} lower.`],
+      ] })],
   ],
   'rtx-50': [
     ['rtx-5090', 'rtx-5080', ({ a, b, up, times }) => ({
@@ -386,6 +465,60 @@ const pairs = {
       qa: [
         ['Why does the laptop RTX 5050 have faster memory than the desktop card?', `The ${b.chip} chip can use both types. The laptop version has GDDR7, because it moves more data for each unit of energy. The desktop card has GDDR6, which is a choice about cost.`],
         ['Do they have the same cache?', `No. The RTX 5060 has ${a.l2}. The RTX 5050 is listed with ${b.l2}, three quarters of what its chip carries.`],
+      ] })],
+    ['rtx-5080', 'rtx-5070', ({ a, b, up }) => ({
+      description: `RTX 5080 vs RTX 5070: ${up('cores')} more CUDA cores, ${up('bw')} more bandwidth and ${a.mem} of memory against ${b.mem}, for ${up('power')} more power.`,
+      verdict: `The RTX 5080 is a much larger step above the RTX 5070 than the names suggest. It has ${up('cores')} more CUDA cores, ${up('bw')} more bandwidth and ${a.mem} of memory against ${b.mem}. Between them sits the RTX 5070 Ti, which has the memory size of the RTX 5080 and most of its bandwidth.`,
+      differs: [
+        `They use different chips. The RTX 5080 is a complete ${a.chip} with ${a.active} processors on ${a.area}. The RTX 5070 has ${b.active} of ${b.allSms} on ${b.chip}, a ${b.area} die.`,
+        `The bus goes from ${b.bus} to ${a.bus}, and the RTX 5080 also has the fastest memory of the two, ${a.rate} against ${b.rate}. That brings ${a.bw} against ${b.bw}.`,
+        `Processors grow faster than bandwidth, so each one on the RTX 5080 has less to work with: ${a.perSm} against ${b.perSm}. In work that waits for memory, the gap will be nearer to the ${up('bw')} than to the ${up('cores')}.`,
+      ],
+      suits: [`People who play at 4K, render, or run models that need ${a.mem}.`, `People who play at 1440p and want a card with a limit of ${b.power}, if ${b.mem} is enough.`],
+      qa: [
+        ['How much faster is the RTX 5080 than the RTX 5070?', `Its peak FP32 rate is ${up('fp32')} higher, ${a.fp32} against ${b.fp32}. Real gains are usually smaller than the peak, and depend on the game and on the resolution.`],
+        ['Is there a card between the RTX 5070 and the RTX 5080?', `Yes, the RTX 5070 Ti. It uses the same ${a.chip} chip as the RTX 5080 with 70 processors active, and has 16 GB of memory at 896 GB/s.`],
+      ] })],
+  ],
+  'rtx-40': [
+    ['rtx-4080-super', 'rtx-4080', ({ a, b, up, same }) => ({
+      description: `RTX 4080 SUPER vs RTX 4080: ${up('cores')} more CUDA cores and ${up('bw')} more bandwidth on the same ${same('chip')} chip. Why the two are so close.`,
+      verdict: `The RTX 4080 SUPER and the RTX 4080 are nearly the same card. The SUPER has ${up('cores')} more CUDA cores and ${up('bw')} more bandwidth. The ${same('chip')} chip, the ${same('mem')} of memory, the cache and the ${same('power')} limit are the same. Buy whichever costs less.`,
+      differs: [
+        `The RTX 4080 has ${b.active} of ${b.allSms} processors active. The SUPER turns on the last ${b.off}, which makes it a complete ${same('chip')}.`,
+        `The memory chips are a faster grade, ${a.rate} against ${b.rate}, on the same ${same('bus')} bus. That gives ${a.bw} against ${b.bw}.`,
+        `Everything else matches, so there is no job that one can do and the other cannot. Peak FP32 differs by ${up('fp32')}, which includes a slightly higher clock.`,
+      ],
+      suits: [`People choosing between the two at the same price.`, `People who find it cheaper, and anyone who already has one.`],
+      qa: [
+        ['Is the RTX 4080 SUPER worth it over the RTX 4080?', `Only at about the same price. A gain of ${up('cores')} in cores and ${up('bw')} in bandwidth is hard to notice in use.`],
+        ['Do the RTX 4080 and RTX 4080 SUPER have the same VRAM?', `Yes. Both have ${same('mem')} of ${same('type')} on a ${same('bus')} bus. Only the speed differs a little.`],
+      ] })],
+    ['rtx-4070-super', 'rtx-4070', ({ a, b, up, same }) => ({
+      description: `RTX 4070 SUPER vs RTX 4070: ${up('cores')} more CUDA cores and a third more cache for ${up('power')} more power. Memory is the same ${same('mem')}.`,
+      verdict: `The RTX 4070 SUPER is a real step up from the RTX 4070, unlike some refreshes. It has ${up('cores')} more CUDA cores and ${up('l2')} more cache for ${up('power')} more power. The memory does not change: ${same('mem')} at ${same('bw')} on both.`,
+      differs: [
+        `Both use ${same('chip')}. The RTX 4070 has ${b.active} of ${b.allSms} processors switched on and the SUPER has ${a.active}, so most of what was disabled is in use.`,
+        `The cache goes from ${b.l2} to ${a.l2}, the full amount on the chip. That helps, because the extra processors have to share the same ${same('bw')}. Each one gets ${a.perSm}, against ${b.perSm}.`,
+        `The clock is the same, ${same('clock')}, so the peak FP32 rate rises in step with the cores, from ${b.fp32} to ${a.fp32}. The power limit rises by less, from ${b.power} to ${a.power}.`,
+      ],
+      suits: [`Most buyers. It has more of the same chip, for a small rise in power.`, `People who find it clearly cheaper, or whose work is limited by memory and not by processors.`],
+      qa: [
+        ['Does the RTX 4070 SUPER have more VRAM than the RTX 4070?', `No, both have ${same('mem')}. For 16 GB in this family, look at the RTX 4070 Ti SUPER, which uses a larger chip.`],
+        ['Are there two versions of the RTX 4070?', `Yes. The original has GDDR6X memory. A later one uses plain GDDR6 at 20 Gb/s, which costs about 5% of the bandwidth. This comparison uses the original.`],
+      ] })],
+    ['rtx-4060-ti', 'rtx-4060', ({ a, b, up, same }) => ({
+      description: `RTX 4060 Ti vs RTX 4060: ${up('cores')} more CUDA cores, but only ${up('bw')} more bandwidth. Different chips, the same narrow ${same('bus')} bus.`,
+      verdict: `The RTX 4060 Ti has far more processing than the RTX 4060 and hardly any more memory speed. It has ${up('cores')} more CUDA cores and only ${up('bw')} more bandwidth. It is also sold with 16 GB, while the RTX 4060 has ${b.mem}. The RTX 4060 is the low-power choice, at ${b.power} against ${a.power}.`,
+      differs: [
+        `The chips are different. The RTX 4060 Ti uses ${a.chip}, a ${a.area} die, with ${a.active} of ${a.allSms} processors active. The RTX 4060 uses all ${b.active} of ${b.chip}, at ${b.area}.`,
+        `Both have a ${same('bus')} bus, and the memory speeds are close, ${a.rate} and ${b.rate}. Each processor on the RTX 4060 Ti therefore gets less, ${a.perSm} against ${b.perSm}. Its larger cache, ${a.l2} against ${b.l2}, is there to make up for that.`,
+        `The difference shows most when a game fits in the cache well, as it tends to at 1080p. At higher resolutions more requests go to memory, where the two are almost equal.`,
+      ],
+      suits: [`People who play at high frame rates at 1080p, or want the 16 GB version for local AI.`, `People who want a small, quiet card for games that fit in ${b.mem}.`],
+      qa: [
+        ['Is the 16 GB RTX 4060 Ti faster than the 8 GB one?', `Its processors and its ${a.bw} of bandwidth are the same. It pulls ahead only when a game or a model needs more than 8 GB.`],
+        ['Do the RTX 4060 Ti and RTX 4060 use the same chip?', `No. The Ti has ${a.chip} with ${a.transistors} transistors, and the RTX 4060 has ${b.chip} with ${b.transistors}.`],
       ] })],
   ],
   workstations: [

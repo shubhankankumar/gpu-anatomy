@@ -23,7 +23,7 @@ const jsonLd = [{
   distribution: [['CSV', 'text/csv', '/gpus.csv'], ['JSON', 'application/json', '/gpus.json']].map(([name, encodingFormat, path]) => ({ '@type': 'DataDownload', name, encodingFormat, contentUrl: abs(path) })),
 }];
 ---
-<Base title={`NVIDIA GPU specs table: ${records.length} GPUs side by side`} description={`Memory, CUDA cores, bandwidth, power, transistors and die size for ${records.length} NVIDIA GPUs in one table. Free CSV and JSON downloads.`} image="/og/specs.jpg" imageAlt="NVIDIA GPU specs table" crumbs={[['All specs', '/specs/']]} jsonLd={jsonLd}>
+<Base title={`NVIDIA GPU comparison chart: specs of ${records.length} GPUs`} description={`Memory, CUDA cores, bandwidth, power, transistors and die size for ${records.length} NVIDIA GPUs in one table. Free CSV and JSON downloads.`} image="/og/specs.jpg" imageAlt="NVIDIA GPU specs table" crumbs={[['All specs', '/specs/']]} jsonLd={jsonLd}>
   <section class="container intro specs-intro">
     <h1>NVIDIA GPU specs table</h1>
     <p class="lead">The {names(transistors.all.by)} has the most transistors here, {transistors.all.max} billion. The most memory on one GPU is {memory.all.max} GB, on the {names(memory.all.by)}. The highest rated power in the table for one GPU is {power.all.max} W, for the {names(power.all.by)}.</p>

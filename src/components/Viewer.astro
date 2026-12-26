@@ -1,6 +1,6 @@
 ---
 import { scenes, hint } from '../three/scenes.js';
-const { model, name, poster } = Astro.props;
+const { model, name, poster, eager = false } = Astro.props;
 const all = scenes(model), first = all.find((s) => s.id === 'board');
 ---
 <div class="viewer" data-model={JSON.stringify(model)} data-state="waiting">
@@ -9,7 +9,7 @@ const all = scenes(model), first = all.find((s) => s.id === 'board');
   </div>
   <div class="v-main">
     <div class="v-stage">
-      <img class="v-poster" src={poster} width="960" height="600" alt={`3D model of the ${name}, partly pulled apart`} loading="lazy" />
+      <img class="v-poster" src={poster} width="960" height="600" alt={`3D model of the ${name}, partly pulled apart`} loading={eager ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
       <button type="button" class="btn btn--primary v-start">Turn it in 3D</button>
       <p class="v-name" aria-hidden="true"></p>
       <p class="v-failed">This browser could not start the 3D view. The written teardown below covers the same parts.</p>

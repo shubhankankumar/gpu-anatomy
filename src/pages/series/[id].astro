@@ -1,0 +1,28 @@
+---
+import '../../styles/pages.css';
+import '../../styles/specs.css';
+import Base from '../../layouts/Base.astro';
+import { groups } from '../../data/gpus.js';
+import { records, fields, num } from '../../data/export.js';
+import { comparisons } from '../../data/comparisons.js';
+import { SITE, abs } from '../../data/site.js';
+export const getStaticPaths = () => groups.map(([name, id, text]) => ({ params: { id }, props: { name, id, text } }));
+const { name, id, text } = Astro.props;
+const list = records.filter((r) => r.family === name), slugs = new Set(list.map((r) => r.slug)), path = `/series/${id}/`;
+const label = { 'geforce-50': 'RTX 50 series', laptops: 'RTX 50 series laptop GPU', 'geforce-40': 'RTX 40 series', workstations: 'NVIDIA RTX workstation GPU', 'data-center': 'NVIDIA data center GPU', robots: 'DGX Spark and Jetson' }[id];
+const columns = fields.filter(([k]) => ['chip', 'cuda_cores', 'memory_gb', 'memory_type', 'memory_bus_bits', 'memory_bandwidth_gb_s', 'power_w', 'transistors_billion', 'die_mm2'].includes(k));
+const pairs = comparisons.filter((c) => slugs.has(c.a.slug) || slugs.has(c.b.slug));
+const jsonLd = [{ '@type': 'CollectionPage', name: `${label} specs`, url: abs(path), isPartOf: { '@id': `${SITE}/#site` },
+  mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `NVIDIA ${r.name}`, url: r.url })) } }];
+---
+<Base title={`${label} specs compared in one table`} description={`${label} specs side by side: chip, CUDA cores, memory, bandwidth, power and die size for all ${list.length} products, with a teardown of each.`} image={`/og/${list[0].slug}.jpg`} crumbs={[[name, path]]} jsonLd={jsonLd}>
+  <section class="container intro"><h1 class="display-s">{label} specs</h1><p class="lead">{text}</p></section>
+  <section class="container spec-section">
+    <h2>All {list.length} side by side</h2>
+    <div class="spec-scroll" tabindex="0" role="region" aria-label={`${label} specifications`}><table class="spec-table series-table">
+      <thead><tr><th scope="col">GPU</th>{columns.map(([, t, unit]) => <th scope="col">{t}{unit && ` (${unit})`}</th>)}</tr></thead>
+      <tbody>{list.map((r) => <tr><th scope="row"><a href={`/gpu/${r.slug}/`}>{r.name}</a></th>{columns.map(([k]) => <td>{r[k] === null ? 'Not listed' : typeof r[k] === 'number' ? num(r[k]) : r[k]}{k === 'memory_gb' && r.memory_note && ` (${r.memory_note})`}</td>)}</tr>)}</tbody>
+    </table></div>
+  </section>
+  {pairs.length > 0 && <section class="container questions"><h2>Comparisons</h2><ul class="series-pairs">{pairs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul></section>}
+</Base>

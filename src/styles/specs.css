@@ -20,6 +20,13 @@
 .spec-table button:focus-visible { outline-offset: -4px; }
 .spec-table [aria-sort="ascending"] button::after { content: " ↑" / ""; }
 .spec-table [aria-sort="descending"] button::after { content: " ↓" / ""; }
+/* A series table is short: no notes column, and no scrolling of its own up and down. */
+.series-table { width: 100%; }
+.series-table td:last-child { min-width: 0; }
+.spec-scroll:has(.series-table) { max-height: none; }
+.series-pairs { columns: 18rem 3; column-gap: var(--space-2xl); margin-top: var(--space-xl); padding: 0; list-style: none; }
+.series-pairs li { break-inside: avoid; border-top: 1px solid var(--color-rule-2); }
+.series-pairs a { display: block; padding: var(--space-sm) 0; }
 .spec-about h2 { margin-bottom: var(--space-xl); }
 .spec-about .prose p { overflow-wrap: anywhere; }
 .spec-about .prose h3:not(:first-child) { margin-top: var(--space-xl); }

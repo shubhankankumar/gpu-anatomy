@@ -11,8 +11,9 @@ transistor. An independent educational project, not affiliated with NVIDIA.
 | Page | What it is |
 |---|---|
 | [`/gpu/<slug>/`](https://gpuanatomy.pages.dev/gpu/rtx-5090/) | One product: summary, 3D model, specifications, teardown, common questions |
-| [`/compare/`](https://gpuanatomy.pages.dev/compare/) | 39 chosen pairs, with what actually differs |
+| [`/compare/`](https://gpuanatomy.pages.dev/compare/) | 49 chosen pairs, with what actually differs |
 | [`/guides/`](https://gpuanatomy.pages.dev/guides/) | How GPUs work, with tables calculated from the data |
+| [`/series/<id>/`](https://gpuanatomy.pages.dev/series/geforce-50/) | One product family in a table, with its comparisons |
 | [`/specs/`](https://gpuanatomy.pages.dev/specs/) | Everything in one table |
 | [`/legacy/`](https://gpuanatomy.pages.dev/legacy/) | Older and niche GPUs, key facts only |
 
@@ -40,7 +41,7 @@ model at `public/models/<slug>.avif` (960 x 600, pulled apart) and `<slug>-t.avi
 transparent background; a screenshot of the viewer is enough. Set `modelCover` when a photo should not be the catalog picture.
 Layers that are the same on every chip live in `src/data/shared-layers.js`.
 
-A new product also needs a social picture: `npm run og`. When facts change, update `UPDATED` in `src/data/site.js`: it is the date shown
+A new product, comparison or guide also needs a social picture: `npm run og`. When you change one page, add its path and the date to `CHANGED` in the same file as `UPDATED`: the sitemap reads it. When facts change, update `UPDATED` in `src/data/site.js`: it is the date shown
 to readers and search engines. A comparison is an entry in `src/data/comparisons.js`, a guide one in `src/data/guides.js`. Keep comparisons
 to pairs people ask about, with something to say about each: bulk pages count as spam to search engines.
 

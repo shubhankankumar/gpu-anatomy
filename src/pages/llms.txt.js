@@ -14,6 +14,7 @@ const text = [
   '## Data',
   [link('gpus.json', '/gpus.json', 'one record for each product, with units, notes and sources, CC BY-SA 4.0'), link('gpus.csv', '/gpus.csv', 'the same records as a spreadsheet, CC BY-SA 4.0')].join('\n'),
   ...groups.flatMap(([name]) => [`## ${name}`, records.filter((r) => r.family === name).map((r) => link(r.name, `/gpu/${r.slug}/`, oneLine(r))).join('\n')]),
+  '## Series tables', groups.map(([name, id]) => link(`${name} specs`, `/series/${id}/`)).join('\n'),
   '## Guides', guides.map((g) => link(g.title, `/guides/${g.slug}/`)).join('\n'),
   '## Comparisons', comparisons.map((c) => link(c.name, `/compare/${c.slug}/`)).join('\n'),
   '## Optional',
