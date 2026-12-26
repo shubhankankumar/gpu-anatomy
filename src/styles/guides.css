@@ -1,0 +1,19 @@
+/* Guides: one column of text, with tables that scroll sideways on small screens */
+.guide { padding-bottom: var(--section-gap-s); }
+.guide .group { margin-bottom: var(--space-2xl); }
+.guide .group > .prose { margin-top: var(--space-md); }
+.guide .group > :is(.table-scroll, .catalog) { margin-top: var(--space-lg); }
+.guide .prose ul { padding-left: var(--space-lg); }
+.checked { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { width: auto; min-width: min(100%, 44rem); }
+.table-scroll caption { font-size: var(--text-lg); }
+.table-scroll :is(th, td), .table-scroll td:last-child { width: auto; text-align: left; padding-right: var(--space-lg); }
+.table-scroll td { font-weight: 400; overflow-wrap: normal; }
+.table-scroll tbody th { font-weight: 500; color: var(--color-ink); }
+.table-scroll thead th { vertical-align: bottom; border-top: 0; font-size: var(--text-sm); color: var(--color-muted); }
+#related h2 { font-size: var(--text-2xl); margin-bottom: var(--space-md); }
+.guide-list { padding-bottom: var(--section-gap-s); }
+.guide-list .entry-text { padding: var(--space-lg); }
+.guide-list h2 { font-size: var(--text-lg); line-height: 1.15; margin-bottom: var(--space-2xs); text-transform: none; }
+@media (max-width: 40rem) { .table-scroll table { min-width: 36rem; } }

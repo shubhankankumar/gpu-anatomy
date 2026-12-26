@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/guides.css';
+import { guides } from '../../data/guides.js';
+import { abs } from '../../data/site.js';
+const list = { '@type': 'ItemList', name: 'GPU guides', itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.h1, url: abs(`/guides/${g.slug}/`) })) };
+---
+<Base title="GPU guides: how NVIDIA graphics chips work" description="Plain answers to common questions about NVIDIA GPUs, with tables calculated from the specifications of the products on this site." image="/og/guides.jpg" imageAlt="GPU Anatomy guides" crumbs={[['Guides', '/guides/']]} jsonLd={[list]}>
+  <section class="container intro">
+    <h1>GPU guides</h1>
+    <p class="lead">Each guide answers one question about NVIDIA GPUs. The tables are worked out from the same sourced figures as our product pages.</p>
+  </section>
+  <div class="container"><div class="catalog guide-list">
+    {guides.map((g) => <a class="entry" href={`/guides/${g.slug}/`}><div class="entry-text"><h2>{g.h1}</h2><p>{g.description}</p></div></a>)}
+  </div></div>
+</Base>

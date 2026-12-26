@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/guides.css';
+import { gpus } from '../../data/gpus.js';
+import { guides, guideBySlug } from '../../data/guides.js';
+import { sources, kinds } from '../../data/sources.js';
+import { SITE, NAME, UPDATED, abs } from '../../data/site.js';
+export const getStaticPaths = () => guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+const { guide } = Astro.props;
+const shown = guide.gpus.slice(0, 4).map((slug) => gpus.find((g) => g.slug === slug));
+const id = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const url = abs(`/guides/${guide.slug}/`), org = { '@id': `${SITE}/#org` };
+const date = new Date(UPDATED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const article = {
+  '@type': 'TechArticle', '@id': `${url}#article`, headline: guide.h1, description: guide.description, url, mainEntityOfPage: url, image: abs('/og/guides.jpg'), inLanguage: 'en',
+  dateModified: UPDATED, author: org, publisher: org, about: shown.map((g) => ({ '@type': 'Thing', name: g.name, url: abs(`/gpu/${g.slug}/`) })), citation: guide.sources.map((s) => sources[s].url),
+};
+---
+<Base title={guide.title} description={guide.description} image="/og/guides.jpg" imageAlt="GPU Anatomy guides" type="article" crumbs={[['Guides', '/guides/'], [guide.h1, `/guides/${guide.slug}/`]]} jsonLd={[article]}>
+  <section class="container intro">
+    <h1 class="display-s">{guide.h1}</h1>
+    <p class="lead" set:html={guide.lead} />
+    <p class="checked">By {NAME}. Facts checked <time datetime={UPDATED}>{date}</time>.</p>
+  </section>
+  <div class="container guide">
+    {guide.sections.map(([heading, body, table]) => <section class="group" id={id(heading)}>
+      <h2>{heading}</h2>
+      <div class="prose" set:html={body} />
+      {table && <div class="table-scroll" role="region" aria-label={table.caption} tabindex="0"><table>
+        <caption>{table.caption}</caption>
+        <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{table.rows.map(([first, ...rest]) => <tr><th scope="row" set:html={first} />{rest.map((c) => <td set:html={c} />)}</tr>)}</tbody>
+      </table></div>}
+    </section>)}
+    <section class="group">
+      <h2>GPUs in this guide</h2>
+      <div class="catalog">{shown.map((g) => <a class="entry" href={`/gpu/${g.slug}/`}>
+        <div class="entry-photo"><img src={`/models/${g.slug}-t.avif`} width="600" height="375" alt="" loading="lazy" /></div>
+        <div class="entry-text"><h3>{g.name}</h3><p>{g.cardLine}</p></div>
+      </a>)}</div>
+    </section>
+    <section id="related">
+      <h2>Read next</h2>
+      <ul class="sources">{guide.related.map((s) => <li><a href={`/guides/${s}/`}>{guideBySlug[s].h1}</a></li>)}</ul>
+    </section>
+  </div>
+  <section id="sources" class="band"><div class="container">
+    <h2>Sources</h2>
+    <ul class="sources">{guide.sources.map((s) => <li><a href={sources[s].url}>{sources[s].name}</a> <span>{kinds[sources[s].kind]}</span></li>)}</ul>
+  </div></section>
+</Base>
